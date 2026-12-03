@@ -6,9 +6,9 @@
   "loaderUrl": "downloads/ATUA.exe",
   "siteUrl": "https://atuaproject.github.io/atua/",
   "discordUrl": "https://discord.gg/cVYWvQsPjD",
-  "sha256": "ac46aaffb2ed3f0b36d8330c42f266f18b848bc95c64cf744b98a70db8256aa8",
-  "size": 3882961,
-  "loaderSha256": "e969fd94d8a6df1ae94b9adc3a3f7e675dcf9c7b3ba66875c76b72542859c1b4",
-  "loaderSize": 467589,
-  "publishedAt": "2026-12-03T17:30:00Z"
+  "sha256": "3aa9695a370e3bc7dcc5d170de22fe1014fcee5b7eacfa5c9bd4e13b32e84cc3",
+  "size": 3885714,
+  "loaderSha256": "5ab859fe3a379cbc0c8ba7fc185ee4394dc2d59c54a6410990b4376e33ff2257",
+  "loaderSize": 524933,
+  "publishedAt": "2026-12-03T18:00:00Z"
 }
