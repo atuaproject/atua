@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATUA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --surface: #121212;
+      --card: #161616;
+      --card-hover: #1c1c1c;
+      --border: #242424;
+      --border-strong: #323232;
+      --text: #ebebeb;
+      --sub: #9b9b9b;
+      --muted: #696969;
+      --accent: #e84c73;
+      --accent-soft: rgba(232, 76, 115, 0.14);
+      --accent-ink: #191919;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 11, 11, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1b1b1b;
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-word {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .ver-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .nav-dl {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      transition: opacity 0.15s ease;
+    }
+
+    .nav-dl:hover { opacity: 0.9; }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 44px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5.2vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--sub);
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 26px;
+      border-radius: 999px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .meta-line {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-dot { opacity: 0.45; }
+
+    /* Real GUI Preview */
+    .preview-section {
+      padding: 12px 0 56px;
+    }
+
+    .preview-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .preview-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preview-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .preview-tab:hover {
+      color: var(--text);
+      background: #1f1f1f;
+    }
+
+    .preview-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .preview-stage {
+      background: #0f0f0f;
+      border: 1px solid #202020;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 880 / 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Feature Grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-bottom: 64px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #121212;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: var(--sub);
+    }
+
+    .feature-card h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.55;
+    }
+
+    /* Checksum & Footer */
+    footer {
+      border-top: 1px solid #1b1b1b;
+      padding: 24px 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hash-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid #1f1f1f;
+      padding: 5px 10px;
+      border-radius: 8px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 760px) {
+      .features { grid-template-columns: 1fr; }
+      .hero { padding: 52px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <span class="brand-word">atua</span>
+        <span class="ver-pill" id="navVersion">v1.0.12</span>
+      </a>
+      <a class="nav-dl" id="navDownloadBtn" href="./downloads/ATUA.Loader.exe" download="ATUA.Loader.exe">Download</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Precision, without clutter.</h1>
+      <p>Clean dark interface, live 3D cosmetics preview, and a lightweight loader that keeps your installation updated automatically.</p>
+      <div class="cta-row">
+        <a class="btn-primary" id="heroDownloadBtn" href="./downloads/ATUA.Loader.exe" download="ATUA.Loader.exe">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Loader
+        </a>
+      </div>
+      <div class="meta-line">
+        <span>Windows 10 / 11 (x64)</span>
+        <span class="meta-dot">·</span>
+        <span id="metaVersion">v1.0.12</span>
+        <span class="meta-dot">·</span>
+        <span id="metaSize">Auto-updating</span>
+        <span class="meta-dot">·</span>
+        <span>SHA-256 verified</span>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <div class="preview-shell">
+        <div class="preview-tabs" role="tablist">
+          <button class="preview-tab active" data-src="./assets/preview-combat.png" type="button">Modules</button>
+          <button class="preview-tab" data-src="./assets/preview-detail.png" type="button">Module Settings</button>
+          <button class="preview-tab" data-src="./assets/preview-cosmetics.png" type="button">Cosmetics</button>
+          <button class="preview-tab" data-src="./assets/preview-settings.png" type="button">Settings</button>
+        </div>
+        <div class="preview-stage">
+          <img id="previewImg" src="./assets/preview-combat.png" alt="ATUA Interface Preview">
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <h3>Uniform Module Grid</h3>
+        <p>Top navigation bar, consistent cards with tailored vector icons, and full-stage module configuration panels.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+          </svg>
+        </div>
+        <h3>Live Cosmetics Studio</h3>
+        <p>Preview capes, wings, hats, auras, hit effects, and custom skies interactively before stepping in-game.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </div>
+        <h3>Automatic Updates</h3>
+        <p>Download the loader once. New releases are detected right inside the GUI, verified via SHA-256, and installed automatically.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>ATUA · Closed-source release distribution</span>
+      <span class="hash-pill" id="hashPill">SHA-256: loading...</span>
+    </footer>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.preview-tab');
+    const previewImg = document.getElementById('previewImg');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        previewImg.src = btn.dataset.src;
+      });
+    });
+
+    fetch('./manifest.json', { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(m => {
+        if (!m) return;
+        if (m.version) {
+          document.getElementById('navVersion').textContent = 'v' + m.version;
+          document.getElementById('metaVersion').textContent = 'v' + m.version;
+        }
+        if (m.size) {
+          document.getElementById('metaSize').textContent = (m.size / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        if (m.loaderUrl) {
+          document.getElementById('heroDownloadBtn').href = './' + m.loaderUrl.replace(/^\.?\//, '');
+          document.getElementById('navDownloadBtn').href = './' + m.loaderUrl.replace(/^\.?\//, '');
+        }
+        if (m.sha256) {
+          document.getElementById('hashPill').textContent = 'SHA-256: ' + m.sha256.slice(0, 24) + '...';
+          document.getElementById('hashPill').title = m.sha256;
+        }
+      })
+      .catch(() => {
+        document.getElementById('hashPill').textContent = 'SHA-256 verified on download';
+      });
+  </script>
+</body>
+</html>

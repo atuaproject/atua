@@ -1,0 +1,13 @@
+{
+    "version":  "1.0.12",
+    "fileName":  "ATUA-v1.0.12.zip",
+    "entryExe":  "ATUA.External.exe",
+    "downloadUrl":  "downloads/ATUA-v1.0.12.zip",
+    "loaderUrl":  "downloads/ATUA.Loader.exe",
+    "siteUrl":  "https://atuaproject.github.io/atua/",
+    "sha256":  "3e5e2e8bb488d3d2698024603ff68b93c181386b3569f0dfd53606a4eb747596",
+    "size":  3881814,
+    "loaderSha256":  "21165223923dc5263e8e4b8ae434bd0cb13a47b50ac75618e35058f57342a25b",
+    "loaderSize":  400563,
+    "publishedAt":  "2026-12-03T14:56:07Z"
+}
