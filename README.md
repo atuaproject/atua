@@ -1,9 +1,12 @@
 # ATUA
 
-Minimalist Minecraft client engineered for precision, clean visuals, and seamless automatic updates.
+Minimalist external Minecraft client engineered for clean visuals, responsive controls, and automatic updates.
 
 ## Download
 
-Visit the GitHub Pages site for this repository to download `ATUA.Loader.exe`.
+Visit the official website to try the interactive GUI preview and download **`ATUA.exe`**:
 
-The loader automatically fetches the latest verified release, checks SHA-256 integrity, and keeps your installation up to date.
+- **Website & Interactive Preview:** https://atuaproject.github.io/atua/
+- **Direct Launcher Download:** https://atuaproject.github.io/atua/downloads/ATUA.exe
+
+`ATUA.exe` automatically checks `manifest.json`, downloads the latest SHA-256 verified client & bridge release, and injects directly into Minecraft.

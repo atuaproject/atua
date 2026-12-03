@@ -1,13 +1,14 @@
 {
-    "version":  "1.0.12",
-    "fileName":  "ATUA-v1.0.12.zip",
-    "entryExe":  "ATUA.External.exe",
-    "downloadUrl":  "downloads/ATUA-v1.0.12.zip",
-    "loaderUrl":  "downloads/ATUA.Loader.exe",
-    "siteUrl":  "https://atuaproject.github.io/atua/",
-    "sha256":  "3e5e2e8bb488d3d2698024603ff68b93c181386b3569f0dfd53606a4eb747596",
-    "size":  3881814,
-    "loaderSha256":  "21165223923dc5263e8e4b8ae434bd0cb13a47b50ac75618e35058f57342a25b",
-    "loaderSize":  400563,
-    "publishedAt":  "2026-12-03T14:56:07Z"
+  "version": "1.0.12",
+  "fileName": "ATUA-v1.0.12.zip",
+  "entryExe": "ATUA.External.exe",
+  "downloadUrl": "downloads/ATUA-v1.0.12.zip",
+  "loaderUrl": "downloads/ATUA.exe",
+  "siteUrl": "https://atuaproject.github.io/atua/",
+  "discordUrl": "https://discord.gg/atua",
+  "sha256": "89a3902957bcf3483f73456a71e2614bff2ac7cf43cd34c21ae8afd10150e572",
+  "size": 3882530,
+  "loaderSha256": "acc0725ecfb8a6d15fe5135fbd011c9defc9a3f6e14c93ce49e8f768c97f7bf0",
+  "loaderSize": 401545,
+  "publishedAt": "2026-12-03T15:18:24Z"
 }

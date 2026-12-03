@@ -3,28 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ATUA</title>
+  <title>ATUA — External Minecraft Client</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0b0b;
-      --surface: #121212;
+      --bg: #0a0a0a;
+      --surface: #111111;
       --card: #161616;
-      --card-hover: #1c1c1c;
+      --card-2: #1c1c1c;
+      --card-hover: #222222;
       --border: #242424;
       --border-strong: #323232;
       --text: #ebebeb;
-      --sub: #9b9b9b;
+      --sub: #a0a0a0;
       --muted: #696969;
       --accent: #e84c73;
       --accent-soft: rgba(232, 76, 115, 0.14);
       --accent-ink: #191919;
+      --gui-accent: #e84c73;
+      --gui-accent-soft: rgba(232, 76, 115, 0.15);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; }
     html, body {
       background: var(--bg);
       color: var(--text);
@@ -33,27 +36,24 @@
       line-height: 1.5;
     }
 
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
 
-    /* Header */
+    /* Top Site Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 11, 11, 0.86);
-      backdrop-filter: blur(12px);
+      z-index: 40;
+      background: rgba(10, 10, 10, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid #1b1b1b;
     }
 
     .nav {
-      height: 60px;
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
     }
 
     .brand {
@@ -80,6 +80,48 @@
       border-radius: 999px;
     }
 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sub);
+      transition: color 0.14s ease;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-link {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-link:hover {
+      color: var(--text);
+      background: var(--card-2);
+      border-color: var(--border-strong);
+    }
+
     .nav-dl {
       text-decoration: none;
       font-size: 13px;
@@ -88,19 +130,20 @@
       background: var(--accent);
       padding: 8px 16px;
       border-radius: 999px;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.14s ease;
+      white-space: nowrap;
     }
 
     .nav-dl:hover { opacity: 0.9; }
 
     /* Hero */
     .hero {
-      padding: 76px 0 44px;
+      padding: 68px 0 38px;
       text-align: center;
     }
 
     .hero h1 {
-      font-size: clamp(34px, 5.2vw, 52px);
+      font-size: clamp(34px, 5vw, 50px);
       font-weight: 700;
       letter-spacing: -0.035em;
       line-height: 1.08;
@@ -108,9 +151,9 @@
     }
 
     .hero p {
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--sub);
-      max-width: 520px;
+      max-width: 560px;
       margin: 0 auto 28px;
     }
 
@@ -118,7 +161,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -131,12 +174,32 @@
       color: var(--accent-ink);
       font-size: 14px;
       font-weight: 600;
-      padding: 13px 26px;
+      padding: 12px 24px;
       border-radius: 999px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
 
     .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 11px 18px;
+      border-radius: 999px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-2);
+      border-color: var(--border-strong);
+    }
 
     .meta-line {
       margin-top: 16px;
@@ -151,114 +214,780 @@
 
     .meta-dot { opacity: 0.45; }
 
-    /* Real GUI Preview */
-    .preview-section {
-      padding: 12px 0 56px;
+    /* Section Headings */
+    .section {
+      padding: 46px 0;
     }
 
-    .preview-shell {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
 
-    .preview-tabs {
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--sub);
+      max-width: 520px;
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       1:1 INTERACTIVE ATUA EXTERNAL GUI REPLICA (880 x 600)
+       ============================================================ */
+    .gui-stage-outer {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 8px;
+    }
+
+    .gui-shell {
+      width: 100%;
+      max-width: 880px;
+      height: 600px;
+      background: #161616;
+      border: 1px solid #262626;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      user-select: none;
+    }
+
+    /* Row 0: 24px Titlebar */
+    .gui-titlebar {
+      height: 24px;
+      padding: 2px 12px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #161616;
+      flex-shrink: 0;
+    }
+
+    .gui-update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 18px;
+      padding: 0 8px 0 7px;
+      border-radius: 9px;
+      background: var(--gui-accent-soft);
+      border: 1px solid var(--gui-accent);
+      color: var(--gui-accent);
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .gui-update-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gui-accent);
+    }
+
+    .gui-win-btns {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .gui-win-btn {
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #787878;
+      font-size: 11px;
+    }
+
+    /* Row 1: 48px Uniform Top Bar */
+    .gui-topbar {
+      height: 48px;
+      padding: 2px 8px 8px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #161616;
+      flex-shrink: 0;
+    }
+
+    .gui-nav-track {
+      position: relative;
+      flex: 1;
+      height: 34px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+    }
+
+    .gui-nav-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 34px;
+      border-radius: 17px;
+      background: var(--gui-accent);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gui-nav-btn {
+      position: relative;
+      z-index: 2;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      height: 34px;
+      border-radius: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .preview-tab {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--sub);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 500;
-      padding: 7px 16px;
-      border-radius: 999px;
+      color: #787878;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: color 0.14s ease;
+      white-space: nowrap;
     }
 
-    .preview-tab:hover {
-      color: var(--text);
-      background: #1f1f1f;
+    .gui-nav-btn:hover { color: #dcdcdc; }
+    .gui-nav-btn.active { color: #1e1e1e; font-weight: 600; }
+    .gui-nav-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    .gui-search {
+      width: 148px;
+      height: 34px;
+      border-radius: 17px;
+      background: #1b1b1b;
+      border: 1px solid #2c2c2c;
+      display: flex;
+      align-items: center;
+      padding: 0 10px 0 11px;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: border-color 0.14s ease;
     }
 
-    .preview-tab.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
+    .gui-search:focus-within { border-color: var(--gui-accent); }
+    .gui-search svg { width: 13px; height: 13px; color: #787878; flex-shrink: 0; }
+    .gui-search input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: #ebebeb;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .gui-search input::placeholder { color: #696969; }
+    .gui-search-clear {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #8c8c8c;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      padding: 0 2px;
+    }
+    .gui-search-clear.visible { display: inline-flex; }
+
+    /* Row 2: Inner #0F0F0F Stage */
+    .gui-body-wrap {
+      flex: 1;
+      padding: 0 8px 8px 8px;
+      background: #161616;
+      min-height: 0;
+      display: flex;
     }
 
-    .preview-stage {
+    .gui-stage {
+      position: relative;
+      flex: 1;
       background: #0f0f0f;
-      border: 1px solid #202020;
-      border-radius: 14px;
+      border-radius: 18px;
       overflow: hidden;
-      aspect-ratio: 880 / 600;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gui-scroll {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.16) transparent;
+    }
+
+    .gui-scroll::-webkit-scrollbar { width: 4px; }
+    .gui-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 2px; }
+
+    /* 2-Col Uniform Module Grid */
+    .gui-grid {
+      padding: 19px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mod-card {
+      height: 74px;
+      background: #1c1c1c;
+      border: 1px solid rgba(42, 42, 42, 0.5);
+      border-radius: 12px;
+      padding: 0 16px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mod-card:hover {
+      background: #222222;
+      border-color: #343434;
+    }
+
+    .mod-icon-tile {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #151515;
+      border: 1px solid #262626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9e9e9e;
+      flex-shrink: 0;
+    }
+
+    .mod-icon-tile svg { width: 18px; height: 18px; }
+
+    .mod-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mod-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ebebeb;
+      line-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mod-summary {
+      font-size: 11px;
+      color: #696969;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ATUA Squish Toggle Switch */
+    .atua-toggle {
+      position: relative;
+      width: 42px;
+      height: 22px;
+      border-radius: 11px;
+      background: #242424;
+      border: 1px solid #2f2f2f;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .atua-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 8px;
+      background: #5c5c5c;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+    }
+
+    .atua-toggle.on {
+      background: var(--gui-accent);
+      border-color: var(--gui-accent);
+    }
+
+    .atua-toggle.on::after {
+      transform: translateX(20px);
+      background: #181818;
+    }
+
+    /* Full-Stage Module Settings Overlay */
+    .gui-detail {
+      position: absolute;
+      inset: 0;
+      background: #111111;
+      border-radius: 18px;
+      display: none;
+      flex-direction: column;
+      z-index: 10;
+      animation: detailIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gui-detail.open { display: flex; }
+
+    @keyframes detailIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .gui-detail-head {
+      padding: 18px 20px 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #232323;
+      flex-shrink: 0;
+    }
+
+    .gui-detail-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .gui-detail-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      border: 0;
+      background: #232323;
+      color: #8c8c8c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .gui-detail-close:hover { background: #2f2f2f; color: #ffffff; }
+
+    .gui-detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 24px 28px 24px;
+    }
+
+    .det-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 32px;
+      margin-bottom: 16px;
+    }
+
+    .det-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #d3d3d3;
+    }
+
+    .det-val {
+      font-size: 13px;
+      font-weight: 500;
+      color: #ebebeb;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .det-slider-block { margin-bottom: 18px; }
+    .det-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .det-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .det-step-btn {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      background: transparent;
+      color: #787878;
+      font-size: 15px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .preview-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
+    .det-step-btn:hover { color: #ebebeb; }
+
+    .det-range {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: #262626;
+      outline: none;
+      cursor: pointer;
     }
 
-    /* Feature Grid */
-    .features {
+    .det-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #141414;
+      border: 2px solid var(--gui-accent);
+      cursor: pointer;
+    }
+
+    .det-select-card {
+      background: #181818;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .det-select-card select {
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: #ebebeb;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .det-select-card select option { background: #1a1a1a; color: #ebebeb; }
+
+    /* Cosmetics Grid inside GUI */
+    .gui-page-pad { padding: 18px 24px 24px 24px; }
+    .gui-page-h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .gui-hairline {
+      height: 1px;
+      background: #232323;
+      margin-bottom: 14px;
+    }
+    .cos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .cos-card {
+      background: #181818;
+      border: 1px solid #252525;
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .cos-card:hover { background: #202020; border-color: #363636; }
+    .cos-well {
+      height: 84px;
+      border-radius: 8px;
+      background: #111111;
+      border: 1px solid #222222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+      color: var(--gui-accent);
+    }
+    .cos-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 2px 2px;
+      gap: 8px;
+    }
+    .cos-title { font-size: 12.5px; font-weight: 600; color: #ebebeb; }
+    .cos-sub { font-size: 10.5px; color: #6e6e6e; margin-top: 1px; }
+
+    /* Settings inside GUI */
+    .set-sec {
+      font-size: 11px;
+      font-weight: 600;
+      color: #696969;
+      margin: 12px 0 8px;
+    }
+    .set-group {
+      background: #181818;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .set-row {
+      height: 40px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .set-row + .set-row { border-top: 1px solid #222222; }
+    .set-lbl { font-size: 13px; font-weight: 500; color: #ebebeb; }
+    .set-meta { font-size: 11.5px; color: #696969; }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .theme-swatch:hover { transform: scale(1.1); }
+    .theme-swatch.active { border-color: #ffffff; transform: scale(1.1); }
+
+    /* How It Works */
+    .steps-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      padding-bottom: 64px;
     }
 
-    .feature-card {
+    .step-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 22px;
     }
 
-    .feature-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(232, 76, 115, 0.28);
+      border-radius: 7px;
+      padding: 3px 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .step-card p {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.6;
+    }
+
+    .specs-bar {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+    }
+
+    .spec-item {
+      padding: 16px 18px;
+      border-right: 1px solid #1f1f1f;
+    }
+
+    .spec-item:last-child { border-right: 0; }
+    .spec-k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .spec-v { font-size: 13px; font-weight: 600; color: var(--text); }
+
+    /* Module Reference Encyclopedia */
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .cat-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .doc-card:hover { background: #191919; border-color: var(--border-strong); }
+
+    .doc-body { flex: 1; min-width: 0; }
+    .doc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .doc-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .doc-try {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #121212;
+      color: var(--sub);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+    .doc-try:hover { color: var(--text); border-color: var(--border-strong); }
+    .doc-desc { font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+    .doc-tags {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .doc-tag {
+      font-size: 10.5px;
+      color: var(--muted);
+      background: #121212;
+      border: 1px solid #222222;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Community Links */
+    .comm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .comm-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+    }
+
+    .comm-card:hover {
+      background: #1a1a1a;
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .comm-left { display: flex; align-items: center; gap: 14px; }
+    .comm-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       background: #121212;
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
-      color: var(--sub);
+      color: var(--text);
+      flex-shrink: 0;
     }
+    .comm-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .comm-card p { font-size: 12.5px; color: var(--sub); }
+    .comm-arrow { color: var(--muted); flex-shrink: 0; }
 
-    .feature-card h3 {
-      font-size: 14.5px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      letter-spacing: -0.01em;
-    }
-
-    .feature-card p {
-      font-size: 13px;
-      color: var(--sub);
-      line-height: 1.55;
-    }
-
-    /* Checksum & Footer */
+    /* Footer */
     footer {
       border-top: 1px solid #1b1b1b;
-      padding: 24px 0 40px;
+      padding: 24px 0 42px;
+      margin-top: 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -276,15 +1005,17 @@
       border: 1px solid #1f1f1f;
       padding: 5px 10px;
       border-radius: 8px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    @media (max-width: 760px) {
-      .features { grid-template-columns: 1fr; }
-      .hero { padding: 52px 0 32px; }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .steps-grid, .specs-bar, .doc-grid, .comm-grid { grid-template-columns: 1fr; }
+      .spec-item { border-right: 0; border-bottom: 1px solid #1f1f1f; }
+      .spec-item:last-child { border-bottom: 0; }
+      .gui-shell { height: 560px; }
+      .gui-topbar { flex-wrap: wrap; height: auto; padding-bottom: 8px; }
+      .gui-search { width: 100%; }
+      .gui-grid, .cos-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -295,22 +1026,47 @@
         <span class="brand-word">atua</span>
         <span class="ver-pill" id="navVersion">v1.0.12</span>
       </a>
-      <a class="nav-dl" id="navDownloadBtn" href="./downloads/ATUA.Loader.exe" download="ATUA.Loader.exe">Download</a>
+
+      <nav class="nav-links">
+        <a href="#preview">Live Preview</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#modules">Modules</a>
+        <a href="#community">Community</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="icon-link" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener" title="GitHub Repository">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        </a>
+        <a class="icon-link discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener" title="Discord">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
+        </a>
+        <a class="nav-dl dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">Download ATUA.exe</a>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
+    <!-- HERO -->
     <section class="hero">
       <h1>Precision, without clutter.</h1>
-      <p>Clean dark interface, live 3D cosmetics preview, and a lightweight loader that keeps your installation updated automatically.</p>
+      <p>External Minecraft client built around a clean dark interface, 50 configurable modules, live 3D cosmetics, and a single self-updating launcher.</p>
       <div class="cta-row">
-        <a class="btn-primary" id="heroDownloadBtn" href="./downloads/ATUA.Loader.exe" download="ATUA.Loader.exe">
+        <a class="btn-primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          Download Loader
+          Download ATUA.exe
+        </a>
+        <a class="btn-secondary" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub Repository
+        </a>
+        <a class="btn-secondary discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
+          Discord
         </a>
       </div>
       <div class="meta-line">
@@ -318,79 +1074,1025 @@
         <span class="meta-dot">·</span>
         <span id="metaVersion">v1.0.12</span>
         <span class="meta-dot">·</span>
-        <span id="metaSize">Auto-updating</span>
+        <span id="metaSize">3.7 MB</span>
         <span class="meta-dot">·</span>
         <span>SHA-256 verified</span>
       </div>
     </section>
 
-    <section class="preview-section">
-      <div class="preview-shell">
-        <div class="preview-tabs" role="tablist">
-          <button class="preview-tab active" data-src="./assets/preview-combat.png" type="button">Modules</button>
-          <button class="preview-tab" data-src="./assets/preview-detail.png" type="button">Module Settings</button>
-          <button class="preview-tab" data-src="./assets/preview-cosmetics.png" type="button">Cosmetics</button>
-          <button class="preview-tab" data-src="./assets/preview-settings.png" type="button">Settings</button>
+    <!-- INTERACTIVE 1:1 ATUA EXTERNAL PREVIEW -->
+    <section class="section" id="preview">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Interactive Preview</div>
+          <h2 class="section-title">Click through the real interface</h2>
+          <p class="section-sub">Switch tabs, search modules, toggle features, open any module's settings panel, or change the accent theme live in Settings.</p>
         </div>
-        <div class="preview-stage">
-          <img id="previewImg" src="./assets/preview-combat.png" alt="ATUA Interface Preview">
+      </div>
+
+      <div class="gui-stage-outer">
+        <div class="gui-shell" id="guiShell">
+          <!-- Row 0: Titlebar -->
+          <div class="gui-titlebar">
+            <a class="gui-update-pill dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe" title="Auto-update indicator shown inside ATUA when a new release is online">
+              <span class="gui-update-dot"></span>
+              <span id="guiUpdateLabel">Latest · v1.0.12</span>
+            </a>
+            <div class="gui-win-btns">
+              <span class="gui-win-btn">—</span>
+              <span class="gui-win-btn">×</span>
+            </div>
+          </div>
+
+          <!-- Row 1: Uniform Top Navigation + Search -->
+          <div class="gui-topbar">
+            <div class="gui-nav-track" id="guiNavTrack">
+              <div class="gui-nav-pill" id="guiNavPill"></div>
+              <button class="gui-nav-btn active" data-tab="combat" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
+                <span>Combat</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="movement" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 4v6l4 2"/><circle cx="13" cy="4" r="1"/><path d="M5 20l4-6 3 2 3-4"/></svg>
+                <span>Movement</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="world" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <span>World</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="visuals" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Visuals</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="utility" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Utility</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="cosmetics" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>
+                <span>Cosmetics</span>
+              </button>
+              <button class="gui-nav-btn" data-tab="settings" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+                <span>Settings</span>
+              </button>
+            </div>
+
+            <div class="gui-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="guiSearchInput" type="text" placeholder="Search" autocomplete="off">
+              <button id="guiSearchClear" class="gui-search-clear" type="button" title="Clear">×</button>
+            </div>
+          </div>
+
+          <!-- Row 2: Inner Stage -->
+          <div class="gui-body-wrap">
+            <div class="gui-stage">
+              <div class="gui-scroll" id="guiScroll"></div>
+
+              <!-- Full-Stage Module Detail Panel -->
+              <div class="gui-detail" id="guiDetail">
+                <div class="gui-detail-head">
+                  <div class="gui-detail-title" id="guiDetailTitle">Reach</div>
+                  <button class="gui-detail-close" id="guiDetailClose" type="button" title="Close (Esc)">
+                    <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l8 8M9 1L1 9"/></svg>
+                  </button>
+                </div>
+                <div class="gui-detail-body" id="guiDetailBody"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="features">
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
+    <!-- HOW IT WORKS & IN-GAME INJECTION -->
+    <section class="section" id="how-it-works">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Architecture &amp; Flow</div>
+          <h2 class="section-title">How ATUA downloads &amp; injects in-game</h2>
+          <p class="section-sub">One lightweight executable handles updates, SHA-256 verification, and bridge attachment into your running Minecraft client.</p>
         </div>
-        <h3>Uniform Module Grid</h3>
-        <p>Top navigation bar, consistent cards with tailored vector icons, and full-stage module configuration panels.</p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
-          </svg>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01 · LAUNCH</span>
+          <h3>Download &amp; open ATUA.exe</h3>
+          <p>Download the single <code>ATUA.exe</code> launcher — no ZIP to unpack and no installer needed. Start Minecraft (Lunar Client or Vanilla 1.8.9), open <code>ATUA.exe</code>, and click <strong>Inject</strong>.</p>
         </div>
-        <h3>Live Cosmetics Studio</h3>
-        <p>Preview capes, wings, hats, auras, hit effects, and custom skies interactively before stepping in-game.</p>
+
+        <div class="step-card">
+          <span class="step-num">02 · SYNC &amp; VERIFY</span>
+          <h3>Automatic download &amp; SHA-256 check</h3>
+          <p>While loading, <code>ATUA.exe</code> checks <code>manifest.json</code> for the latest release, downloads the client and <code>bridge_external.dll</code> into <code>%LocalAppData%\ATUA</code>, and verifies the SHA-256 checksum before extracting.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">03 · IN-GAME BRIDGE</span>
+          <h3>Seamless attach &amp; live updates</h3>
+          <p>ATUA detects the active Java game window, attaches the external bridge over local IPC, and opens the full GUI. Every toggle, slider, and cosmetic updates live in-game — and future releases appear as a <strong>New Update</strong> pill right inside the window.</p>
+        </div>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-            <path d="M21 3v5h-5"/>
-          </svg>
+      <div class="specs-bar">
+        <div class="spec-item">
+          <div class="spec-k">Target Clients</div>
+          <div class="spec-v">Lunar Client &amp; 1.8.9</div>
         </div>
-        <h3>Automatic Updates</h3>
-        <p>Download the loader once. New releases are detected right inside the GUI, verified via SHA-256, and installed automatically.</p>
+        <div class="spec-item">
+          <div class="spec-k">Injection Flow</div>
+          <div class="spec-v">Single-Click External Bridge</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-k">Release Integrity</div>
+          <div class="spec-v">Automatic SHA-256 Check</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-k">Updates</div>
+          <div class="spec-v">In-GUI Notification + Auto-Sync</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLETE MODULE BREAKDOWN -->
+    <section class="section" id="modules">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Module Reference</div>
+          <h2 class="section-title">Every module, clearly explained</h2>
+          <p class="section-sub">Browse all 50 modules and 9 cosmetic studios by category. Click <strong>Open in Preview</strong> on any card to test its settings above.</p>
+        </div>
+      </div>
+
+      <div class="cat-pills" id="docCatPills"></div>
+      <div class="doc-grid" id="docGrid"></div>
+    </section>
+
+    <!-- COMMUNITY: GITHUB & DISCORD -->
+    <section class="section" id="community">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Links</div>
+          <h2 class="section-title">Repository &amp; Community</h2>
+        </div>
+      </div>
+
+      <div class="comm-grid">
+        <a class="comm-card" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
+          <div class="comm-left">
+            <div class="comm-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            </div>
+            <div>
+              <h3>GitHub Repository</h3>
+              <p>github.com/atuaproject/atua — official release manifest, launcher download &amp; SHA-256 hashes.</p>
+            </div>
+          </div>
+          <svg class="comm-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+
+        <a class="comm-card discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener">
+          <div class="comm-left">
+            <div class="comm-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
+            </div>
+            <div>
+              <h3>Discord Server</h3>
+              <p>Join the ATUA Discord for changelogs, community configs, support, and update pings.</p>
+            </div>
+          </div>
+          <svg class="comm-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
       </div>
     </section>
 
     <footer>
-      <span>ATUA · Closed-source release distribution</span>
+      <span>ATUA · Windows 10 / 11 (x64) · Automatic updates via ATUA.exe</span>
       <span class="hash-pill" id="hashPill">SHA-256: loading...</span>
     </footer>
   </main>
 
   <script>
-    const tabs = document.querySelectorAll('.preview-tab');
-    const previewImg = document.getElementById('previewImg');
-    tabs.forEach(btn => {
+    // ============================================================
+    // SVG ICON LIBRARY (Matches real ATUA WPF Lucide icons 1:1)
+    // ============================================================
+    const ICONS = {
+      'mouse-left':   '<path d="M12 7.3V10"/><path d="M5 10v5a7 7 0 0 0 14 0V9c0-3.5-2.6-6.5-6-7"/><circle cx="7" cy="4" r="2"/>',
+      'mouse-right':  '<path d="M12 7.3V10"/><path d="M5 9v6a7 7 0 0 0 14 0v-5"/><path d="M11 2C7.6 2.5 5 5.5 5 9"/><circle cx="17" cy="4" r="2"/>',
+      'reach-arrow':  '<path d="M2 5v14"/><path d="M22 5v14"/><path d="M6 12h12"/><polyline points="9 9 6 12 9 15"/><polyline points="15 9 18 12 15 15"/>',
+      'crosshair':    '<circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+      'target':       '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+      'rewind-clock': '<path d="M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+      'wifi-lag':     '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+      'anchor':       '<path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><circle cx="12" cy="5" r="3"/>',
+      'bow-arrow':    '<path d="M15 3h6v6"/><path d="M21 3 3 21"/><path d="M5 5a14 14 0 0 1 14 14"/><line x1="5" y1="5" x2="19" y2="19"/>',
+      'shield':       '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+      'swords':       '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/>',
+      'fishing-rod':  '<path d="M8 15a2 2 0 0 1-4 0V3a1 1 0 0 1 1-1h.5C14 2 20 9 20 18v4"/><circle cx="18" cy="18" r="2"/>',
+      'hit-select':   '<circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>',
+      'flask-potion': '<path d="M10 2v6.3a7 7 0 1 0 4 0V2"/><path d="M5 15h14"/><path d="M8.5 2h7"/>',
+      'heart-plus':   '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/>',
+      'package-plus': '<path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l2-1.1"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>',
+      'footprints':   '<path d="M4 16v-2.4C4 11.4 5.8 9 8 9s3.5 2 3.5 4.2c0 1.4-.7 2.8-1.5 3.8"/><path d="M13 13v-2.4C13 8.4 14.8 6 17 6s3.5 2 3.5 4.2c0 1.4-.7 2.8-1.5 3.8"/><circle cx="7" cy="19" r="1.5"/><circle cx="16" cy="16" r="1.5"/>',
+      'bridge-blocks':'<rect x="2" y="14" width="7" height="6" rx="1.5"/><rect x="9" y="9" width="7" height="6" rx="1.5"/><rect x="15" y="4" width="7" height="6" rx="1.5"/>',
+      'key-w':        '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 16V8"/><polyline points="8.5 11.5 12 8 15.5 11.5"/>',
+      'key-s':        '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><polyline points="8.5 12.5 12 16 15.5 12.5"/>',
+      'move-h':       '<polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/>',
+      'arrow-up':     '<path d="M9 18v-6H5l7-7 7 7h-4v6H9Z"/>',
+      'wind':         '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+      'chevrons-up':  '<polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>',
+      'backpack':     '<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 10h8"/>',
+      'octagon-stop': '<polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+      'timer':        '<line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/>',
+      'layers':       '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      'box-place':    '<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/>',
+      'pickaxe':      '<path d="M14.5 5.5 18.5 9.5"/><path d="M3 21 14 10"/><path d="M10 3c4 0 8 2 11 6"/><path d="M15 3c2 2 4 5 6 8"/>',
+      'wrench':       '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8Z"/>',
+      'archive':      '<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
+      'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+      'trash':        '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      'users':        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'heart-pulse':  '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M7 12h2l1.5-3 2 6 1.5-3h3"/>',
+      'tag':          '<path d="M12 2H2v10l9.3 9.3a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4L12 2Z"/><circle cx="7" cy="7" r="1.2"/>',
+      'tracer-lines': '<circle cx="12" cy="19" r="2"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><line x1="11" y1="17.2" x2="6" y2="7.8"/><line x1="13" y1="17.2" x2="18" y2="7.8"/><line x1="12" y1="17" x2="12" y2="4"/>',
+      'box-esp':      '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="8" width="10" height="8" rx="1.5"/><line x1="7" y1="12" x2="17" y2="12"/>',
+      'gem':          '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+      'eye':          '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+      'route':        '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+      'camera':       '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/>',
+      'eye-off':      '<path d="M9.9 4.2A9 9 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-3.2 4.3"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.5 9.5 0 0 0 5.4-1.6"/><line x1="2" y1="2" x2="22" y2="22"/>',
+      'radar':        '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18.5 5.5"/>',
+      'user-mask':    '<path d="M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z"/>',
+      'bot-off':      '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><line x1="2" y1="2" x2="22" y2="22"/>',
+      'zap':          '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      'wifi':         '<path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
+      'ghost':        '<path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8Z"/>',
+      'sparkle':      '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
+    };
+
+    function iconSvg(name) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS['sparkle']}</svg>`;
+    }
+
+    // ============================================================
+    // COMPLETE MODULE DATA (50 Real ATUA Modules + 9 Cosmetics)
+    // ============================================================
+    const MODULES = [
+      // Combat (16)
+      { id:'leftclicker', cat:'combat', name:'Left Clicker', icon:'mouse-left', on:true,
+        desc:'Humanized left-button autoclicker with randomized CPS jitter, weapon filter, and block-break awareness.',
+        tags:['CPS Range','Jitter','Break Blocks'],
+        controls:[
+          { type:'slider', key:'minCps', label:'Min CPS', min:1, max:20, step:1, val:10, unit:'' },
+          { type:'slider', key:'maxCps', label:'Max CPS', min:1, max:20, step:1, val:14, unit:'' },
+          { type:'toggle', key:'jitter', label:'Jitter', val:true },
+          { type:'toggle', key:'breakBlocks', label:'Break blocks', val:true },
+        ],
+        summary: s => `${s.minCps}-${s.maxCps} CPS` },
+      { id:'rightclicker', cat:'combat', name:'Right Clicker', icon:'mouse-right', on:false,
+        desc:'Configurable right-button clicker for fast block placement and speed bridging.',
+        tags:['CPS Range','Blocks Only'],
+        controls:[
+          { type:'slider', key:'minCps', label:'Min CPS', min:1, max:20, step:1, val:9, unit:'' },
+          { type:'slider', key:'maxCps', label:'Max CPS', min:1, max:20, step:1, val:13, unit:'' },
+          { type:'toggle', key:'blocksOnly', label:'Blocks only', val:true },
+        ],
+        summary: s => `${s.minCps}-${s.maxCps} CPS` },
+      { id:'reach', cat:'combat', name:'Reach', icon:'reach-arrow', on:true,
+        desc:'Extends attack reach distance smoothly with configurable min/max range, chance, and weapon conditions.',
+        tags:['Min/Max Reach','Hitbox','Chance %'],
+        controls:[
+          { type:'slider', key:'min', label:'Min reach', min:3.0, max:4.5, step:0.05, val:3.1, unit:' m', dec:2 },
+          { type:'slider', key:'max', label:'Max reach', min:3.0, max:6.0, step:0.05, val:3.5, unit:' m', dec:2 },
+          { type:'slider', key:'chance', label:'Chance', min:10, max:100, step:5, val:90, unit:'%' },
+          { type:'toggle', key:'weaponOnly', label:'Weapon only', val:true },
+        ],
+        summary: s => `${s.min.toFixed(2)}-${s.max.toFixed(2)} · ${s.chance}%` },
+      { id:'aimassist', cat:'combat', name:'Aim Assist', icon:'crosshair', on:true,
+        desc:'Smooth humanized camera assistance toward nearby targets with FOV, range, and aim-point controls.',
+        tags:['FOV','Strength','Smoothness'],
+        controls:[
+          { type:'slider', key:'range', label:'Range', min:3.0, max:6.0, step:0.1, val:4.2, unit:' m', dec:1 },
+          { type:'slider', key:'fov', label:'FOV', min:15, max:180, step:5, val:70, unit:'°' },
+          { type:'slider', key:'strength', label:'Strength', min:10, max:100, step:5, val:55, unit:'%' },
+          { type:'select', key:'point', label:'Aim point', options:['Closest','Head','Chest','Smart'], val:'Closest' },
+        ],
+        summary: s => `${s.range.toFixed(1)}m · ${s.fov}° · ${s.strength}%` },
+      { id:'triggerbot', cat:'combat', name:'Triggerbot', icon:'target', on:false,
+        desc:'Automatically attacks whenever a valid enemy enters your crosshair within configured range and delay.',
+        tags:['Range','Delay ms','Weapon Filter'],
+        controls:[
+          { type:'slider', key:'range', label:'Range', min:3.0, max:5.0, step:0.1, val:4.0, unit:' m', dec:1 },
+          { type:'slider', key:'delay', label:'Delay', min:0, max:150, step:5, val:25, unit:' ms' },
+          { type:'toggle', key:'weaponOnly', label:'Weapon only', val:true },
+        ],
+        summary: s => `${s.range.toFixed(1)}m · ${s.delay}ms` },
+      { id:'backtrack', cat:'combat', name:'Backtrack', icon:'rewind-clock', on:false,
+        desc:'Briefly buffers inbound opponent movement packets during engagements to keep hit registration consistent.',
+        tags:['Delay ms','Engagement Range'],
+        controls:[
+          { type:'slider', key:'ms', label:'Max delay', min:20, max:250, step:10, val:120, unit:' ms' },
+          { type:'slider', key:'maxDist', label:'Max range', min:2.0, max:6.0, step:0.1, val:4.5, unit:' m', dec:1 },
+        ],
+        summary: s => `${s.ms}ms · ${s.maxDist.toFixed(1)}m` },
+      { id:'lagrange', cat:'combat', name:'Lag Range', icon:'wifi-lag', on:false,
+        desc:'Dynamically buffers outbound position packets while closing distance on an opponent.',
+        tags:['Buffer ms','Distance Window'],
+        controls:[
+          { type:'slider', key:'ms', label:'Hold time', min:40, max:300, step:10, val:140, unit:' ms' },
+          { type:'slider', key:'range', label:'Trigger range', min:3.0, max:6.5, step:0.1, val:5.0, unit:' m', dec:1 },
+        ],
+        summary: s => `${s.ms}ms · ${s.range.toFixed(1)}m` },
+      { id:'velocity', cat:'combat', name:'Velocity', icon:'anchor', on:false,
+        desc:'Scales horizontal and vertical knockback taken on hit with configurable trigger chance.',
+        tags:['Horizontal %','Vertical %','Chance %'],
+        controls:[
+          { type:'slider', key:'h', label:'Horizontal', min:0, max:100, step:5, val:85, unit:'%' },
+          { type:'slider', key:'v', label:'Vertical', min:0, max:100, step:5, val:95, unit:'%' },
+          { type:'slider', key:'chance', label:'Chance', min:10, max:100, step:5, val:100, unit:'%' },
+        ],
+        summary: s => `${s.h}% H · ${s.v}% V` },
+      { id:'bowaimbot', cat:'combat', name:'Bow Aimbot', icon:'bow-arrow', on:false,
+        desc:'Trajectory-predicted smooth aiming while drawing a bow toward moving targets.',
+        tags:['Prediction','Gravity','FOV'],
+        controls:[
+          { type:'slider', key:'range', label:'Range', min:16, max:64, step:2, val:48, unit:' m' },
+          { type:'slider', key:'fov', label:'FOV', min:20, max:120, step:5, val:75, unit:'°' },
+        ],
+        summary: s => `${s.range}m · ${s.fov}°` },
+      { id:'blockhit', cat:'combat', name:'Block Hit', icon:'shield', on:true,
+        desc:'Automatically triggers brief sword blocks between attacks to reduce incoming damage.',
+        tags:['Chance %','Timing'],
+        controls:[
+          { type:'slider', key:'chance', label:'Block chance', min:10, max:100, step:5, val:65, unit:'%' },
+          { type:'slider', key:'hold', label:'Hold duration', min:30, max:140, step:5, val:60, unit:' ms' },
+        ],
+        summary: s => `${s.chance}% · ${s.hold}ms` },
+      { id:'autoweapon', cat:'combat', name:'Auto Weapon', icon:'swords', on:false,
+        desc:'Automatically switches to the highest-damage weapon in your hotbar when attacking.',
+        tags:['Hotbar Scan','Switch Back'],
+        controls:[{ type:'toggle', key:'back', label:'Switch back after combat', val:false }],
+        summary: s => s.back ? 'Best weapon · Return' : 'Best weapon' },
+      { id:'rodtrick', cat:'combat', name:'Macro', icon:'fishing-rod', on:false,
+        desc:'One-key fishing rod or projectile combo automation with customizable cast-and-swap timing.',
+        tags:['Rod Combo','Return Delay'],
+        controls:[{ type:'slider', key:'ms', label:'Swap delay', min:40, max:250, step:10, val:110, unit:' ms' }],
+        summary: s => `Rod · ${s.ms}ms` },
+      { id:'hitselect', cat:'combat', name:'Hit Select', icon:'hit-select', on:false,
+        desc:'Delays attacks until opponent invulnerability frames clear for cleaner first-hit combos.',
+        tags:['Hurt-Tick Timing'],
+        controls:[{ type:'slider', key:'ticks', label:'Threshold', min:1, max:6, step:1, val:2, unit:' ticks' }],
+        summary: s => `Threshold ${s.ticks}t` },
+      { id:'throwpot', cat:'combat', name:'Throw Pot', icon:'flask-potion', on:false,
+        desc:'Instantly swaps to and throws the first splash healing potion in your hotbar.',
+        tags:['Hotbar Pot','Auto Return'],
+        controls:[{ type:'slider', key:'delay', label:'Throw delay', min:20, max:150, step:5, val:55, unit:' ms' }],
+        summary: s => `Splash · ${s.delay}ms` },
+      { id:'autoheal', cat:'combat', name:'Auto Heal', icon:'heart-plus', on:false,
+        desc:'Automatically uses splash potions or soup when your health drops below a set threshold.',
+        tags:['HP Threshold','Delay ms'],
+        controls:[
+          { type:'slider', key:'hp', label:'Min health', min:4, max:18, step:1, val:12, unit:' HP' },
+          { type:'slider', key:'delay', label:'Cooldown', min:150, max:1000, step:50, val:450, unit:' ms' },
+        ],
+        summary: s => `< ${s.hp} HP · ${s.delay}ms` },
+      { id:'refill', cat:'combat', name:'Refill', icon:'package-plus', on:false,
+        desc:'Moves healing potions, soups, and golden apples from inventory into empty hotbar slots.',
+        tags:['Soups','Potions','Gapples'],
+        controls:[{ type:'slider', key:'delay', label:'Move delay', min:40, max:250, step:10, val:120, unit:' ms' }],
+        summary: s => `${s.delay}ms · Auto` },
+
+      // Movement (11)
+      { id:'autosprint', cat:'movement', name:'Auto Sprint', icon:'footprints', on:true,
+        desc:'Automatically holds sprint whenever moving forward so you never lose sprint mid-fight.',
+        tags:['Always Forward'],
+        controls:[{ type:'toggle', key:'omni', label:'Maintain after hit', val:true }],
+        summary: () => 'Always forward' },
+      { id:'speedbridge', cat:'movement', name:'SpeedBridge', icon:'bridge-blocks', on:false,
+        desc:'Automatically sneaks right at block edges while ninja-bridging with customizable edge delay.',
+        tags:['Edge Detection','Blocks Only'],
+        controls:[
+          { type:'slider', key:'delay', label:'Unsneak delay', min:30, max:180, step:5, val:85, unit:' ms' },
+          { type:'toggle', key:'blocksOnly', label:'Blocks only', val:true },
+        ],
+        summary: s => `${s.delay}ms · ${s.blocksOnly ? 'Blocks' : 'All'}` },
+      { id:'wtap', cat:'movement', name:'W-Tap', icon:'key-w', on:false,
+        desc:'Briefly releases W on hit to reset sprint state and maximize knockback.',
+        tags:['Chance %','Hold ms'],
+        controls:[{ type:'slider', key:'chance', label:'Chance', min:10, max:100, step:5, val:80, unit:'%' }],
+        summary: s => `${s.chance}%` },
+      { id:'stap', cat:'movement', name:'S-Tap', icon:'key-s', on:false,
+        desc:'Taps S briefly after landing a hit to hold ideal spacing and keep targets in combo range.',
+        tags:['Spacing','Hold ms'],
+        controls:[
+          { type:'slider', key:'chance', label:'Chance', min:10, max:100, step:5, val:65, unit:'%' },
+          { type:'slider', key:'hold', label:'Hold time', min:20, max:120, step:5, val:55, unit:' ms' },
+        ],
+        summary: s => `${s.chance}% · ${s.hold}ms` },
+      { id:'strafing', cat:'movement', name:'Strafing', icon:'move-h', on:false,
+        desc:'Alternates A/D movement rhythmically in combat to make your movement harder to track.',
+        tags:['A/D Rhythm','Interval ms'],
+        controls:[{ type:'slider', key:'ms', label:'Switch interval', min:150, max:900, step:50, val:450, unit:' ms' }],
+        summary: s => `A/D · ${s.ms}ms` },
+      { id:'jumpreset', cat:'movement', name:'Jump Reset', icon:'arrow-up', on:false,
+        desc:'Jumps on the first hurt tick when moving forward to naturally reduce knockback.',
+        tags:['Chance %','Hold ms'],
+        controls:[
+          { type:'slider', key:'chance', label:'Chance', min:10, max:100, step:5, val:80, unit:'%' },
+          { type:'slider', key:'hold', label:'Hold duration', min:30, max:120, step:5, val:70, unit:' ms' },
+        ],
+        summary: s => `${s.chance}% · ${s.hold}ms` },
+      { id:'noslowdown', cat:'movement', name:'No Slowdown', icon:'wind', on:false,
+        desc:'Reduces movement speed penalty while blocking or using consumable items.',
+        tags:['Speed Scale %'],
+        controls:[{ type:'slider', key:'pct', label:'Reduction', min:0, max:100, step:5, val:50, unit:'%' }],
+        summary: s => `${s.pct}%` },
+      { id:'nojumpdelay', cat:'movement', name:'No Jump Delay', icon:'chevrons-up', on:false,
+        desc:'Removes the default 10-tick pause between consecutive jumps for tighter stairs and parkour.',
+        tags:['0 Ticks'],
+        controls:[{ type:'slider', key:'ticks', label:'Delay ticks', min:0, max:5, step:1, val:0, unit:' t' }],
+        summary: s => `${s.ticks} ticks` },
+      { id:'invwalk', cat:'movement', name:'Inv Walk', icon:'backpack', on:false,
+        desc:'Allows WASD movement, sprinting, and jumping while your inventory or chest screen is open.',
+        tags:['WASD','Jump','Sprint'],
+        controls:[{ type:'toggle', key:'sprint', label:'Allow sprint', val:true }],
+        summary: () => 'WASD · Jump · Sprint' },
+      { id:'instantstop', cat:'movement', name:'Instant Stop', icon:'octagon-stop', on:false,
+        desc:'Eliminates residual ground slide the moment movement keys are released.',
+        tags:['Zero Slide'],
+        controls:[{ type:'toggle', key:'groundOnly', label:'On ground only', val:true }],
+        summary: () => 'Always' },
+      { id:'timer', cat:'movement', name:'Timer', icon:'timer', on:false,
+        desc:'Adjusts local client tick rate multiplier cleanly for controlled speed bursts.',
+        tags:['Multiplier x'],
+        controls:[{ type:'slider', key:'mult', label:'Speed multiplier', min:0.5, max:2.0, step:0.05, val:1.05, unit:'x', dec:2 }],
+        summary: s => `${s.mult.toFixed(2)}x` },
+
+      // World (7)
+      { id:'scaffold', cat:'world', name:'Scaffold', icon:'layers', on:false,
+        desc:'Automatically places blocks underneath your feet while moving with silent rotation and auto-block swap.',
+        tags:['Auto Block','Silent Rotate','Delay ms'],
+        controls:[
+          { type:'slider', key:'delay', label:'Place delay', min:40, max:250, step:10, val:120, unit:' ms' },
+          { type:'toggle', key:'silent', label:'Silent rotate', val:true },
+          { type:'toggle', key:'autoblock', label:'Auto block', val:true },
+        ],
+        summary: s => `${s.delay}ms · ${s.silent ? 'Silent' : 'Normal'}` },
+      { id:'fastplace', cat:'world', name:'Fast Place', icon:'box-place', on:false,
+        desc:'Reduces the right-click block placement delay for faster building and bridging.',
+        tags:['Tick Delay','Blocks Only'],
+        controls:[{ type:'slider', key:'ticks', label:'Place tick delay', min:0, max:3, step:1, val:1, unit:' t' }],
+        summary: s => `${s.ticks}t · Blocks` },
+      { id:'fastbreak', cat:'world', name:'Fast Break', icon:'pickaxe', on:false,
+        desc:'Removes block-break cooldown and speeds up mining completion percentage.',
+        tags:['No Cooldown','Speed Boost'],
+        controls:[{ type:'slider', key:'boost', label:'Speed boost', min:5, max:40, step:5, val:20, unit:'%' }],
+        summary: s => `No delay · +${s.boost}%` },
+      { id:'autotool', cat:'world', name:'Auto Tool', icon:'wrench', on:false,
+        desc:'Automatically selects the fastest matching tool in your hotbar when mining blocks.',
+        tags:['Delay ms','Switch Back'],
+        controls:[
+          { type:'slider', key:'delay', label:'Switch delay', min:10, max:120, step:10, val:30, unit:' ms' },
+          { type:'toggle', key:'back', label:'Switch back', val:true },
+        ],
+        summary: s => `${s.delay}ms · ${s.back ? 'Switch back' : 'Keep'}` },
+      { id:'cheststealer', cat:'world', name:'Chest Stealer', icon:'archive', on:false,
+        desc:'Humanized chest looting with configurable cursor speed, item filters, and auto-close.',
+        tags:['Humanized','Filters','Auto Close'],
+        controls:[
+          { type:'slider', key:'delay', label:'Take delay', min:40, max:260, step:10, val:120, unit:' ms' },
+          { type:'toggle', key:'close', label:'Auto close', val:true },
+        ],
+        summary: s => `${s.delay}ms · Human` },
+      { id:'autoarmor', cat:'world', name:'Auto Armor', icon:'shield-check', on:false,
+        desc:'Automatically equips stronger armor pieces from your inventory with humanized timing.',
+        tags:['4 Slots','Humanized'],
+        controls:[{ type:'slider', key:'delay', label:'Equip delay', min:60, max:300, step:10, val:150, unit:' ms' }],
+        summary: s => `${s.delay}ms · 4/4 pieces` },
+      { id:'invcleaner', cat:'world', name:'Inv Cleaner', icon:'trash', on:false,
+        desc:'Drops inferior armor, duplicate tools, and junk items automatically when inventory is open.',
+        tags:['Smart Filter','Humanized'],
+        controls:[{ type:'slider', key:'delay', label:'Drop delay', min:50, max:260, step:10, val:130, unit:' ms' }],
+        summary: s => `${s.delay}ms · Humanized` },
+
+      // Visuals (11)
+      { id:'playeresp', cat:'visuals', name:'Player ESP', icon:'users', on:true,
+        desc:'Renders clean 2D/3D boxes, corners, and health bars around players through walls.',
+        tags:['Box / Corners','Health Bar','Range'],
+        controls:[
+          { type:'select', key:'style', label:'Style', options:['Box','Corners','Filled'], val:'Box' },
+          { type:'slider', key:'range', label:'Range', min:16, max:128, step:4, val:64, unit:' m' },
+          { type:'toggle', key:'hpColor', label:'Health color', val:false },
+        ],
+        summary: s => `${s.range}m · ${s.style}` },
+      { id:'healthind', cat:'visuals', name:'Health Indicator', icon:'heart-pulse', on:false,
+        desc:'Displays live target health bar, numeric hearts, or top HUD readout during combat.',
+        tags:['HUD Bar','Hearts'],
+        controls:[{ type:'slider', key:'range', label:'Range', min:16, max:96, step:4, val:64, unit:' m' }],
+        summary: s => `Health Bar · ${s.range}m` },
+      { id:'nametags', cat:'visuals', name:'Nametags', icon:'tag', on:true,
+        desc:'Enhanced readable player nametags with health, armor preview, enchantments, and scale.',
+        tags:['Health','Armor','Enchants'],
+        controls:[
+          { type:'slider', key:'scale', label:'Text scale', min:0.6, max:1.8, step:0.1, val:1.0, unit:'x', dec:1 },
+          { type:'toggle', key:'armor', label:'Show armor', val:true },
+        ],
+        summary: s => `48m · ${s.scale.toFixed(1)}x` },
+      { id:'tracers', cat:'visuals', name:'Player Tracers', icon:'tracer-lines', on:false,
+        desc:'Draws clean directional lines from screen center to nearby players with optional distance labels.',
+        tags:['Range','Name & Dist'],
+        controls:[{ type:'slider', key:'range', label:'Max range', min:16, max:128, step:4, val:64, unit:' m' }],
+        summary: s => `${s.range}m · Name+Dist` },
+      { id:'chestesp', cat:'visuals', name:'Chest ESP', icon:'box-esp', on:false,
+        desc:'Highlights nearby chests and storage blocks through walls with customizable outline style.',
+        tags:['Wire / Filled','Range'],
+        controls:[{ type:'slider', key:'range', label:'Range', min:16, max:128, step:4, val:64, unit:' m' }],
+        summary: s => `${s.range}m` },
+      { id:'itemesp', cat:'visuals', name:'Item ESP', icon:'gem', on:false,
+        desc:'Highlights valuable dropped items on the ground with outlines, names, and distances.',
+        tags:['Item Filter','Distance'],
+        controls:[{ type:'slider', key:'range', label:'Range', min:16, max:96, step:4, val:64, unit:' m' }],
+        summary: s => `${s.range}m` },
+      { id:'xray', cat:'visuals', name:'X-Ray', icon:'eye', on:false,
+        desc:'Scans and highlights selected ore veins around you (Diamond, Emerald, Gold, Iron, Coal, Quartz).',
+        tags:['Ore Filter','Radius'],
+        controls:[{ type:'slider', key:'radius', label:'Scan radius', min:8, max:48, step:2, val:24, unit:' m' }],
+        summary: s => `${s.radius}m · 8/8 ores` },
+      { id:'trajectories', cat:'visuals', name:'Trajectories', icon:'route', on:false,
+        desc:'Projects exact landing arcs for bows, ender pearls, snowballs, eggs, and splash potions.',
+        tags:['Bow','Ender Pearl','Potions'],
+        controls:[{ type:'slider', key:'width', label:'Line width', min:1, max:4, step:0.5, val:2, unit:' px', dec:1 }],
+        summary: s => `${s.width}px · 6/6 types` },
+      { id:'nohurtcam', cat:'visuals', name:'No Hurt Cam', icon:'camera', on:true,
+        desc:'Reduces or completely removes camera shake when taking damage.',
+        tags:['Shake %'],
+        controls:[{ type:'slider', key:'pct', label:'Reduction', min:0, max:100, step:5, val:100, unit:'%' }],
+        summary: s => `${s.pct}%` },
+      { id:'antidebuff', cat:'visuals', name:'Anti Debuff', icon:'eye-off', on:false,
+        desc:'Clears visual Blindness and Nausea screen distortion effects cleanly.',
+        tags:['Blindness','Nausea'],
+        controls:[{ type:'toggle', key:'blind', label:'Remove blindness', val:true }],
+        summary: () => 'Blindness · Nausea' },
+      { id:'radar', cat:'visuals', name:'Radar', icon:'radar', on:false,
+        desc:'Clean customizable overlay minimap showing nearby player positions and headings.',
+        tags:['Radius','Rotate'],
+        controls:[{ type:'slider', key:'radius', label:'Radar radius', min:32, max:140, step:4, val:80, unit:' m' }],
+        summary: s => `${s.radius}m · Chevron` },
+
+      // Utility (5)
+      { id:'nickhider', cat:'utility', name:'Nick Hider', icon:'user-mask', on:false,
+        desc:'Replaces your local username on screen and in chat with a custom alias for recordings or streams.',
+        tags:['Stream Safe','Local Alias'],
+        controls:[{ type:'toggle', key:'enabled', label:'Hide own username', val:true }],
+        summary: () => 'Local alias' },
+      { id:'antibot', cat:'utility', name:'Anti Bot', icon:'bot-off', on:true,
+        desc:'Filters out server anti-cheat NPCs using tab-list and name checks so ESP and Aim stay clean.',
+        tags:['Tablist Check','Name Filter'],
+        controls:[
+          { type:'toggle', key:'tab', label:'Tablist verification', val:true },
+          { type:'toggle', key:'invis', label:'Ignore invisible', val:false },
+        ],
+        summary: () => 'Tab · Name' },
+      { id:'hitdelayfix', cat:'utility', name:'Hit Delay Fix', icon:'zap', on:true,
+        desc:'Removes the vanilla 1.8.9 10-tick miss-click attack penalty for crisp click responsiveness.',
+        tags:['1.8.9 Fix'],
+        controls:[{ type:'toggle', key:'active', label:'Remove miss penalty', val:true }],
+        summary: () => '1.8.9 · Miss reset' },
+      { id:'fakelag', cat:'utility', name:'Fake Lag', icon:'wifi', on:false,
+        desc:'Smoothly delays outgoing packets by a configurable millisecond window.',
+        tags:['Ping ms'],
+        controls:[{ type:'slider', key:'ms', label:'Packet delay', min:30, max:350, step:10, val:150, unit:' ms' }],
+        summary: s => `${s.ms}ms ping` },
+      { id:'blink', cat:'utility', name:'Blink', icon:'ghost', on:false,
+        desc:'Temporarily suspends outbound movement packets and flushes them together on release.',
+        tags:['Max Hold ms'],
+        controls:[{ type:'slider', key:'ms', label:'Max hold', min:100, max:1000, step:50, val:400, unit:' ms' }],
+        summary: s => `${s.ms}ms hold` },
+    ];
+
+    const COSMETICS = [
+      { id:'wings', name:'Wings', sub:'Demon · 1.0x', on:true, icon:'sparkle', desc:'Articulated 3D wings with Demon, Angel, Crystal, Zickzack, and Fire styles plus live flap physics.' },
+      { id:'cape', name:'Cape', sub:'MineCon 2016', on:true, icon:'layers', desc:'Official OptiFine & MineCon cape catalog or custom colored cape with smooth movement sway.' },
+      { id:'hats', name:'Hats', sub:'Halo · 1.00x', on:false, icon:'target', desc:'Curated 3D Blockbench hats & halos including Samurai Kasa, Royal Crown, and Oni Horns.' },
+      { id:'aura', name:'Aura', sub:'Rings · 14 pts', on:false, icon:'wifi-lag', desc:'Animated particle aura styles including Rings, Orbs, Helix, Waterbending, Firebending, and Lightning.' },
+      { id:'trail', name:'Trail', sub:'Cubes · 1.0x', on:false, icon:'route', desc:'Dynamic movement trail behind your player with Cubes, Crystals, Embers, and Frost presets.' },
+      { id:'jumpcircles', name:'Jump Circles', sub:'Shockwave · 1.6r', on:false, icon:'radar', desc:'Expanding ground ring animations triggered on every jump with custom radius and duration.' },
+      { id:'stepglow', name:'Step Glow', sub:'Snow Block · 2 b', on:false, icon:'box-place', desc:'Subtle glowing block highlight beneath your footsteps as you run across terrain.' },
+      { id:'sky', name:'Sky', sub:'Golden Sunset · 1.0x', on:false, icon:'eye', desc:'Animated procedural custom skyboxes (Galaxy, Aurora, Sunset, Eclipse) with atmospheric particles.' },
+      { id:'hiteffects', name:'Hit Effects', sub:'Afterglow · 1.0x', on:false, icon:'zap', desc:'Custom impact particles on melee hits including Afterglow, Shatter, Lightning, and Ember Burst.' },
+    ];
+
+    const THEMES = [
+      { name:'Rose',    color:'#e84c73' },
+      { name:'Gold',    color:'#f6c844' },
+      { name:'Sky',     color:'#38bdf8' },
+      { name:'Emerald', color:'#34d399' },
+      { name:'Violet',  color:'#a78bfa' },
+      { name:'Mono',    color:'#e5e5e5' },
+    ];
+
+    // Initialize state per module
+    const state = {};
+    MODULES.forEach(m => {
+      state[m.id] = { on: m.on };
+      m.controls.forEach(c => state[m.id][c.key] = c.val);
+    });
+    const generalState = { showModules:true, streamProof:false, hideTaskbar:false, minTray:false };
+    let activeTab = 'combat';
+    let searchQuery = '';
+    let openDetailId = null;
+    let activeTheme = '#e84c73';
+
+    const guiScroll = document.getElementById('guiScroll');
+    const guiNavTrack = document.getElementById('guiNavTrack');
+    const guiNavPill = document.getElementById('guiNavPill');
+    const guiDetail = document.getElementById('guiDetail');
+    const guiDetailTitle = document.getElementById('guiDetailTitle');
+    const guiDetailBody = document.getElementById('guiDetailBody');
+    const guiSearchInput = document.getElementById('guiSearchInput');
+    const guiSearchClear = document.getElementById('guiSearchClear');
+
+    function setGuiAccent(hex) {
+      activeTheme = hex;
+      const root = document.documentElement;
+      root.style.setProperty('--gui-accent', hex);
+      // Convert hex to subtle translucent soft fill
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      root.style.setProperty('--gui-accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
+      if (activeTab === 'settings') renderGuiStage();
+    }
+
+    function syncNavPill() {
+      const btn = guiNavTrack.querySelector(`.gui-nav-btn[data-tab="${activeTab}"]`);
+      if (!btn) return;
+      guiNavPill.style.width = btn.offsetWidth + 'px';
+      guiNavPill.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+
+    function closeDetail() {
+      openDetailId = null;
+      guiDetail.classList.remove('open');
+    }
+
+    function openModuleDetail(modId) {
+      const m = MODULES.find(x => x.id === modId);
+      if (!m) return;
+      openDetailId = modId;
+      guiDetailTitle.textContent = m.name;
+      renderDetailBody(m);
+      guiDetail.classList.add('open');
+    }
+
+    function renderDetailBody(m) {
+      const st = state[m.id];
+      let html = `
+        <div class="det-row">
+          <span class="det-label">Enabled</span>
+          <div class="atua-toggle ${st.on ? 'on' : ''}" data-det-enable="${m.id}"></div>
+        </div>
+      `;
+
+      m.controls.forEach(c => {
+        if (c.type === 'slider') {
+          const v = st[c.key];
+          const fmt = c.dec ? Number(v).toFixed(c.dec) : String(v);
+          const pct = ((v - c.min) / (c.max - c.min)) * 100;
+          html += `
+            <div class="det-slider-block">
+              <div class="det-slider-head">
+                <span class="det-label">${c.label}</span>
+                <span class="det-val" id="val_${m.id}_${c.key}">${fmt}${c.unit}</span>
+              </div>
+              <div class="det-slider-wrap">
+                <button class="det-step-btn" data-step="-1" data-mod="${m.id}" data-key="${c.key}" type="button">−</button>
+                <input class="det-range" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}"
+                       data-mod="${m.id}" data-key="${c.key}"
+                       style="background: linear-gradient(to right, var(--gui-accent) ${pct}%, #262626 ${pct}%);">
+                <button class="det-step-btn" data-step="1" data-mod="${m.id}" data-key="${c.key}" type="button">+</button>
+              </div>
+            </div>
+          `;
+        } else if (c.type === 'toggle') {
+          html += `
+            <div class="det-row">
+              <span class="det-label">${c.label}</span>
+              <div class="atua-toggle ${st[c.key] ? 'on' : ''}" data-det-toggle="${m.id}" data-key="${c.key}"></div>
+            </div>
+          `;
+        } else if (c.type === 'select') {
+          const opts = c.options.map(o => `<option value="${o}" ${st[c.key] === o ? 'selected' : ''}>${o}</option>`).join('');
+          html += `
+            <div class="det-select-card">
+              <span class="det-label">${c.label}</span>
+              <select data-det-select="${m.id}" data-key="${c.key}">${opts}</select>
+            </div>
+          `;
+        }
+      });
+
+      guiDetailBody.innerHTML = html;
+
+      // Wire enable toggle
+      const enBtn = guiDetailBody.querySelector('[data-det-enable]');
+      if (enBtn) {
+        enBtn.addEventListener('click', () => {
+          st.on = !st.on;
+          enBtn.classList.toggle('on', st.on);
+          renderGuiStage();
+        });
+      }
+
+      // Wire sliders
+      guiDetailBody.querySelectorAll('.det-range').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const key = inp.dataset.key;
+          const ctrl = m.controls.find(x => x.key === key);
+          const val = parseFloat(inp.value);
+          st[key] = val;
+          const pct = ((val - ctrl.min) / (ctrl.max - ctrl.min)) * 100;
+          inp.style.background = `linear-gradient(to right, var(--gui-accent) ${pct}%, #262626 ${pct}%)`;
+          const valEl = document.getElementById(`val_${m.id}_${key}`);
+          if (valEl) valEl.textContent = (ctrl.dec ? val.toFixed(ctrl.dec) : String(val)) + ctrl.unit;
+          renderGuiStage();
+        });
+      });
+
+      // Wire -/+ buttons
+      guiDetailBody.querySelectorAll('.det-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          const dir = Number(btn.dataset.step);
+          const ctrl = m.controls.find(x => x.key === key);
+          const next = Math.min(ctrl.max, Math.max(ctrl.min, Number((st[key] + dir * ctrl.step).toFixed(4))));
+          st[key] = next;
+          renderDetailBody(m);
+          renderGuiStage();
+        });
+      });
+
+      // Wire sub-toggles
+      guiDetailBody.querySelectorAll('[data-det-toggle]').forEach(t => {
+        t.addEventListener('click', () => {
+          const key = t.dataset.key;
+          st[key] = !st[key];
+          t.classList.toggle('on', st[key]);
+          renderGuiStage();
+        });
+      });
+
+      // Wire selects
+      guiDetailBody.querySelectorAll('[data-det-select]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          st[sel.dataset.key] = sel.value;
+          renderGuiStage();
+        });
+      });
+    }
+
+    function renderGuiStage() {
+      const q = searchQuery.trim().toLowerCase();
+
+      if (!q && activeTab === 'cosmetics') {
+        guiScroll.innerHTML = `
+          <div class="gui-page-pad">
+            <div class="gui-page-h2">Cosmetics</div>
+            <div class="gui-hairline"></div>
+            <div class="cos-grid">
+              ${COSMETICS.map(c => `
+                <div class="cos-card" data-cos="${c.id}">
+                  <div class="cos-well">${iconSvg(c.icon)}</div>
+                  <div class="cos-foot">
+                    <div>
+                      <div class="cos-title">${c.name}</div>
+                      <div class="cos-sub">${c.sub}</div>
+                    </div>
+                    <div class="atua-toggle ${c.on ? 'on' : ''}" data-cos-toggle="${c.id}"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        guiScroll.querySelectorAll('[data-cos-toggle]').forEach(t => {
+          t.addEventListener('click', e => {
+            e.stopPropagation();
+            const item = COSMETICS.find(x => x.id === t.dataset.cosToggle);
+            if (!item) return;
+            item.on = !item.on;
+            t.classList.toggle('on', item.on);
+          });
+        });
+        return;
+      }
+
+      if (!q && activeTab === 'settings') {
+        guiScroll.innerHTML = `
+          <div class="gui-page-pad">
+            <div class="gui-page-h2">Settings</div>
+            <div class="gui-hairline"></div>
+            <div class="set-sec" style="margin-top:0">General</div>
+            <div class="set-group">
+              <div class="set-row" data-gen="showModules"><span class="set-lbl">Show active modules in-game</span><div class="atua-toggle ${generalState.showModules ? 'on' : ''}"></div></div>
+              <div class="set-row" data-gen="streamProof"><span class="set-lbl">Stream proof</span><div class="atua-toggle ${generalState.streamProof ? 'on' : ''}"></div></div>
+              <div class="set-row" data-gen="hideTaskbar"><span class="set-lbl">Hide in taskbar</span><div class="atua-toggle ${generalState.hideTaskbar ? 'on' : ''}"></div></div>
+              <div class="set-row" data-gen="minTray"><span class="set-lbl">Minimize to tray</span><div class="atua-toggle ${generalState.minTray ? 'on' : ''}"></div></div>
+            </div>
+
+            <div class="set-sec">Appearance</div>
+            <div class="set-group">
+              <div class="set-row" style="cursor:default">
+                <span class="set-lbl">Accent color</span>
+                <div class="swatch-row">
+                  ${THEMES.map(th => `<button class="theme-swatch ${activeTheme === th.color ? 'active' : ''}" data-theme="${th.color}" title="${th.name}" style="background:${th.color}" type="button"></button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="set-sec">Profiles</div>
+            <div class="set-group">
+              <div class="set-row" style="cursor:default"><span class="set-lbl">Manage profiles</span><span class="set-meta">Save / Load / JSON</span></div>
+            </div>
+
+            <div class="set-sec">Keybinds</div>
+            <div class="set-group">
+              <div class="set-row" style="cursor:default"><span class="set-lbl">Active keybinds</span><span class="set-meta">Bind inside any module</span></div>
+            </div>
+          </div>
+        `;
+        guiScroll.querySelectorAll('[data-gen]').forEach(row => {
+          row.addEventListener('click', () => {
+            const k = row.dataset.gen;
+            generalState[k] = !generalState[k];
+            row.querySelector('.atua-toggle').classList.toggle('on', generalState[k]);
+          });
+        });
+        guiScroll.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.addEventListener('click', () => setGuiAccent(btn.dataset.theme));
+        });
+        return;
+      }
+
+      const list = q
+        ? MODULES.filter(m => (m.name + ' ' + m.desc + ' ' + m.cat).toLowerCase().includes(q))
+        : MODULES.filter(m => m.cat === activeTab);
+
+      if (list.length === 0) {
+        guiScroll.innerHTML = `<div style="padding:48px 24px;text-align:center;color:#696969;font-size:13px;">No modules matching "${searchQuery}"</div>`;
+        return;
+      }
+
+      guiScroll.innerHTML = `
+        <div class="gui-grid">
+          ${list.map(m => {
+            const st = state[m.id];
+            return `
+              <div class="mod-card" data-mod-id="${m.id}">
+                <div class="mod-icon-tile">${iconSvg(m.icon)}</div>
+                <div class="mod-text">
+                  <div class="mod-name">${m.name}</div>
+                  <div class="mod-summary">${m.summary(st)}</div>
+                </div>
+                <div class="atua-toggle ${st.on ? 'on' : ''}" data-mod-toggle="${m.id}"></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      guiScroll.querySelectorAll('[data-mod-toggle]').forEach(t => {
+        t.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = t.dataset.modToggle;
+          state[id].on = !state[id].on;
+          t.classList.toggle('on', state[id].on);
+        });
+      });
+
+      guiScroll.querySelectorAll('[data-mod-id]').forEach(card => {
+        card.addEventListener('click', () => openModuleDetail(card.dataset.modId));
+      });
+    }
+
+    // Wire GUI Top Nav Tabs
+    guiNavTrack.querySelectorAll('.gui-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        btn.classList.add('active');
-        previewImg.src = btn.dataset.src;
+        closeDetail();
+        if (searchQuery) {
+          searchQuery = '';
+          guiSearchInput.value = '';
+          guiSearchClear.classList.remove('visible');
+        }
+        activeTab = btn.dataset.tab;
+        guiNavTrack.querySelectorAll('.gui-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        syncNavPill();
+        guiScroll.scrollTop = 0;
+        renderGuiStage();
       });
     });
 
+    // Wire GUI Search
+    guiSearchInput.addEventListener('input', () => {
+      closeDetail();
+      searchQuery = guiSearchInput.value;
+      guiSearchClear.classList.toggle('visible', searchQuery.length > 0);
+      renderGuiStage();
+    });
+    guiSearchClear.addEventListener('click', () => {
+      searchQuery = '';
+      guiSearchInput.value = '';
+      guiSearchClear.classList.remove('visible');
+      renderGuiStage();
+    });
+
+    // Wire Close Detail
+    document.getElementById('guiDetailClose').addEventListener('click', closeDetail);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && openDetailId) closeDetail();
+    });
+    window.addEventListener('resize', syncNavPill);
+
+    // ============================================================
+    // MODULE ENCYCLOPEDIA SECTION
+    // ============================================================
+    const DOC_CATS = [
+      { id:'combat',    label:`Combat (${MODULES.filter(m=>m.cat==='combat').length})` },
+      { id:'movement',  label:`Movement (${MODULES.filter(m=>m.cat==='movement').length})` },
+      { id:'world',     label:`World (${MODULES.filter(m=>m.cat==='world').length})` },
+      { id:'visuals',   label:`Visuals (${MODULES.filter(m=>m.cat==='visuals').length})` },
+      { id:'utility',   label:`Utility (${MODULES.filter(m=>m.cat==='utility').length})` },
+      { id:'cosmetics', label:`Cosmetics (${COSMETICS.length})` },
+    ];
+    let activeDocCat = 'combat';
+
+    function renderDocSection() {
+      const pillsEl = document.getElementById('docCatPills');
+      const gridEl = document.getElementById('docGrid');
+      pillsEl.innerHTML = DOC_CATS.map(c =>
+        `<button class="cat-pill ${c.id === activeDocCat ? 'active' : ''}" data-doc-cat="${c.id}" type="button">${c.label}</button>`
+      ).join('');
+
+      pillsEl.querySelectorAll('[data-doc-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDocCat = btn.dataset.docCat;
+          renderDocSection();
+        });
+      });
+
+      if (activeDocCat === 'cosmetics') {
+        gridEl.innerHTML = COSMETICS.map(c => `
+          <div class="doc-card">
+            <div class="mod-icon-tile">${iconSvg(c.icon)}</div>
+            <div class="doc-body">
+              <div class="doc-head">
+                <span class="doc-title">${c.name}</span>
+                <button class="doc-try" data-jump-cos="1" type="button">Open in Preview</button>
+              </div>
+              <p class="doc-desc">${c.desc}</p>
+            </div>
+          </div>
+        `).join('');
+        gridEl.querySelectorAll('[data-jump-cos]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelector('.gui-nav-btn[data-tab="cosmetics"]').click();
+            document.getElementById('preview').scrollIntoView({ behavior:'smooth', block:'start' });
+          });
+        });
+        return;
+      }
+
+      const items = MODULES.filter(m => m.cat === activeDocCat);
+      gridEl.innerHTML = items.map(m => `
+        <div class="doc-card">
+          <div class="mod-icon-tile">${iconSvg(m.icon)}</div>
+          <div class="doc-body">
+            <div class="doc-head">
+              <span class="doc-title">${m.name}</span>
+              <button class="doc-try" data-jump-mod="${m.id}" data-jump-cat="${m.cat}" type="button">Open in Preview</button>
+            </div>
+            <p class="doc-desc">${m.desc}</p>
+            <div class="doc-tags">${m.tags.map(t => `<span class="doc-tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+      `).join('');
+
+      gridEl.querySelectorAll('[data-jump-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const catBtn = document.querySelector(`.gui-nav-btn[data-tab="${btn.dataset.jumpCat}"]`);
+          if (catBtn) catBtn.click();
+          openModuleDetail(btn.dataset.jumpMod);
+          document.getElementById('preview').scrollIntoView({ behavior:'smooth', block:'start' });
+        });
+      });
+    }
+
+    // Initial render
+    renderGuiStage();
+    renderDocSection();
+    requestAnimationFrame(syncNavPill);
+
+    // Live manifest.json sync (version, size, SHA-256, Discord URL)
     fetch('./manifest.json', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(m => {
@@ -398,17 +2100,22 @@
         if (m.version) {
           document.getElementById('navVersion').textContent = 'v' + m.version;
           document.getElementById('metaVersion').textContent = 'v' + m.version;
+          document.getElementById('guiUpdateLabel').textContent = 'Latest · v' + m.version;
         }
         if (m.size) {
           document.getElementById('metaSize').textContent = (m.size / (1024 * 1024)).toFixed(1) + ' MB';
         }
         if (m.loaderUrl) {
-          document.getElementById('heroDownloadBtn').href = './' + m.loaderUrl.replace(/^\.?\//, '');
-          document.getElementById('navDownloadBtn').href = './' + m.loaderUrl.replace(/^\.?\//, '');
+          const href = './' + m.loaderUrl.replace(/^\.?\//, '');
+          document.querySelectorAll('.dl-exe-link').forEach(a => a.href = href);
+        }
+        if (m.discordUrl) {
+          document.querySelectorAll('.discord-link').forEach(a => a.href = m.discordUrl);
         }
         if (m.sha256) {
-          document.getElementById('hashPill').textContent = 'SHA-256: ' + m.sha256.slice(0, 24) + '...';
-          document.getElementById('hashPill').title = m.sha256;
+          const pill = document.getElementById('hashPill');
+          pill.textContent = 'SHA-256: ' + m.sha256.slice(0, 24) + '...';
+          pill.title = m.sha256;
         }
       })
       .catch(() => {
