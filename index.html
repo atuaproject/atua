@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ATUA — External Minecraft Client</title>
+  <title>ATUA — Control Minecraft from the outside</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,11 +19,11 @@
       --text: #ebebeb;
       --sub: #a0a0a0;
       --muted: #696969;
-      --accent: #e84c73;
-      --accent-soft: rgba(232, 76, 115, 0.14);
+      --accent: #ffd056;
+      --accent-soft: rgba(255, 208, 86, 0.14);
       --accent-ink: #191919;
-      --gui-accent: #e84c73;
-      --gui-accent-soft: rgba(232, 76, 115, 0.15);
+      --gui-accent: #ffd056;
+      --gui-accent-soft: rgba(255, 208, 86, 0.15);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -739,6 +739,24 @@
       justify-content: center;
       margin-bottom: 9px;
       color: var(--gui-accent);
+      overflow: hidden;
+    }
+    .cos-well img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cos-card:hover .cos-well img { transform: scale(1.07); }
+    .cos-well svg { width: 28px; height: 28px; flex-shrink: 0; }
+
+    @keyframes stageIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .gui-grid, .gui-page-pad {
+      animation: stageIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .cos-foot {
       display: flex;
@@ -813,7 +831,7 @@
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(232, 76, 115, 0.28);
+      border: 1px solid rgba(255, 214, 10, 0.28);
       border-radius: 7px;
       padding: 3px 8px;
       margin-bottom: 14px;
@@ -1017,87 +1035,102 @@
       .gui-search { width: 100%; }
       .gui-grid, .cos-grid { grid-template-columns: 1fr; }
     }
-  </style>
+  
+body{font-family:'Inter',sans-serif}
+.wrap{max-width:1240px;padding:0 40px}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:26px 40px}
+.top-links{display:flex;align-items:center;gap:22px}
+.gui-titlebar{justify-content:flex-end}
+.foot-links{display:flex;align-items:center;gap:18px}
+.mark{font:700 22px 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;color:var(--text);text-decoration:none}
+.tl{font-size:13px;color:var(--sub);text-decoration:none;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .35s cubic-bezier(.2,.8,.2,1),color .2s}
+.tl:hover{color:var(--text);background-size:100% 1px}
+.hero{text-align:left;padding:170px 0 64px}
+.hero h1{font:700 clamp(44px,8.4vw,116px)/.98 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;margin:0 0 44px}
+.ln{display:block;overflow:hidden;padding-bottom:.08em}.ln.y{color:var(--accent)}
+.ln i{display:block;font-style:normal;transform:translateY(110%);animation:up 1.1s cubic-bezier(.2,.8,.2,1) .15s forwards}
+.ln.y i{animation-delay:.3s}
+@keyframes up{to{transform:none}}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;opacity:0;animation:fade .9s ease .75s forwards}
+.hero-foot p{max-width:420px;font-size:17px;color:var(--sub);margin:0}
+.meta-line{justify-content:flex-start;margin-top:22px;opacity:0;animation:fade .9s ease .95s forwards}
+@keyframes fade{to{opacity:1}}
+.cta-row{justify-content:flex-start;align-items:center;gap:14px}
+.btn-primary{border-radius:10px;padding:13px 22px}
+.btn-mini{font-size:12px;color:var(--sub);text-decoration:none;padding:6px 11px;border-radius:8px;border:1px solid var(--border);transition:color .2s,border-color .2s}
+.btn-mini:hover{color:var(--accent);border-color:var(--accent)}
+.gui-update-pill{display:none!important}
+.section{padding:110px 0 20px}#preview{padding-top:20px}
+.lead{font-size:13px;color:var(--muted);margin:0 0 14px}
+.gui-stage-outer{padding:0}
+.big{font:700 clamp(30px,4.6vw,56px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;margin:0 0 36px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding:22px 0;font:600 clamp(26px,4.2vw,52px)/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;transition:padding-left .4s cubic-bezier(.2,.8,.2,1),color .3s,opacity .8s,transform .8s}
+.rows li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--border-strong);transform:scaleX(0);transform-origin:0 0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*90ms)}
+.rows li.in::after{transform:none}
+.rows li:hover{padding-left:14px;color:var(--accent)}
+.rows em{font:500 14px 'Inter',sans-serif;letter-spacing:0;font-style:normal;color:var(--sub)}
+.rows .soon{color:#5c5c5c}.rows .soon em{border:1px solid var(--border-strong);border-radius:99px;padding:3px 11px;font-size:12px}
+.tl-wrap{position:relative;padding-left:64px}
+.tl-line{position:absolute;left:15px;top:8px;bottom:8px;width:1px;background:var(--border-strong)}
+.tl-line b{display:block;width:100%;height:0;background:var(--accent)}
+.stp{position:relative;display:flex;gap:28px;padding:0 0 64px;opacity:.28;transition:opacity .5s}
+.stp span{position:absolute;left:-64px;top:0;width:31px;height:31px;border-radius:50%;background:var(--bg);border:1px solid var(--border-strong);display:grid;place-items:center;font-size:13px;font-weight:600;transition:all .4s}
+.stp.on{opacity:1}.stp.on span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stp h3{font:600 26px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;margin:0 0 6px}
+.stp p{color:var(--sub);max-width:440px;margin:0}
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 0;z-index:60}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*90ms)}
+.rv.in{opacity:1;transform:none}
+.gui-stage-outer.rv{transform:translateY(48px) scale(.965);transform-origin:50% 0}.gui-stage-outer.rv.in{transform:none}
+footer{margin-top:80px}
+@media(max-width:700px){.wrap,.top{padding-left:20px;padding-right:20px}.hero-foot{display:block}.cta-row{margin-top:20px}}
+.mods{display:grid;grid-template-columns:240px 1fr;gap:56px}
+.mcats{display:flex;flex-direction:column;gap:2px;position:sticky;top:40px;align-self:start}
+.mcats button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;font:600 24px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;text-transform:capitalize;color:#5c5c5c;padding:8px 0;transition:color .25s,padding-left .35s cubic-bezier(.2,.8,.2,1)}
+.mcats button i{font:500 12px 'Inter',sans-serif;font-style:normal;letter-spacing:0}
+.mcats button:hover{color:var(--text)}.mcats button.on{color:var(--accent);padding-left:12px}
+.mrow{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:16px 0;border-bottom:1px solid var(--border);animation:rowin .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+.mrow b{font-weight:600;font-size:15px}.mrow span{color:var(--sub);font-size:14px}
+@keyframes rowin{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:800px){.mods{grid-template-columns:1fr;gap:24px}.mcats{position:static;flex-direction:row;flex-wrap:wrap;gap:6px 18px}.mcats button{font-size:18px}.mrow{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){.rv,.ln i,.hero-foot,.meta-line,.mrow{opacity:1;transform:none;animation:none;transition:none}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <a class="brand" href="#">
-        <span class="brand-word">atua</span>
-        <span class="ver-pill" id="navVersion">v1.0.12</span>
-      </a>
-
-      <nav class="nav-links">
-        <a href="#preview">Live Preview</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#modules">Modules</a>
-        <a href="#community">Community</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="icon-link" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener" title="GitHub Repository">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-        </a>
-        <a class="icon-link discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener" title="Discord">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
-        </a>
-        <a class="nav-dl dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">Download ATUA.exe</a>
-      </div>
+  <div class="top">
+    <a class="mark" href="#">atua</a>
+    <div class="top-links">
+      <a class="tl" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">GitHub</a>
+      <a class="tl discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">Discord</a>
+      <a class="tl dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">Download</a>
     </div>
-  </header>
+  </div>
+
 
   <main class="wrap">
     <!-- HERO -->
     <section class="hero">
-      <h1>Precision, without clutter.</h1>
-      <p>External Minecraft client built around a clean dark interface, 50 configurable modules, live 3D cosmetics, and a single self-updating launcher.</p>
-      <div class="cta-row">
-        <a class="btn-primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Download ATUA.exe
-        </a>
-        <a class="btn-secondary" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          GitHub Repository
-        </a>
-        <a class="btn-secondary discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
-          Discord
-        </a>
+      <h1><span class="ln"><i>Control Minecraft</i></span><span class="ln y"><i>from the outside.</i></span></h1>
+      <div class="hero-foot">
+        <p>ATUA runs next to your game, not inside it. 50 modules, switched on live, with one small launcher.</p>
+        <div class="cta-row">
+          <a class="btn-primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">Download ATUA.exe</a>
+          <a class="btn-mini discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">Discord</a>
+          <a class="btn-mini" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">GitHub</a>
+        </div>
       </div>
-      <div class="meta-line">
-        <span>Windows 10 / 11 (x64)</span>
-        <span class="meta-dot">·</span>
-        <span id="metaVersion">v1.0.12</span>
-        <span class="meta-dot">·</span>
-        <span id="metaSize">3.7 MB</span>
-        <span class="meta-dot">·</span>
-        <span>SHA-256 verified</span>
-      </div>
+      <div class="meta-line"><span>Windows 10 / 11</span><span class="meta-dot">·</span><span>Lunar Client &amp; Vanilla 1.7 / 1.8</span></div>
     </section>
 
     <!-- INTERACTIVE 1:1 ATUA EXTERNAL PREVIEW -->
     <section class="section" id="preview">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Interactive Preview</div>
-          <h2 class="section-title">Click through the real interface</h2>
-          <p class="section-sub">Switch tabs, search modules, toggle features, open any module's settings panel, or change the accent theme live in Settings.</p>
-        </div>
-      </div>
-
+      <p class="lead">This is the real interface. Click anything.</p>
       <div class="gui-stage-outer">
         <div class="gui-shell" id="guiShell">
           <!-- Row 0: Titlebar -->
           <div class="gui-titlebar">
-            <a class="gui-update-pill dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe" title="Auto-update indicator shown inside ATUA when a new release is online">
-              <span class="gui-update-dot"></span>
-              <span id="guiUpdateLabel">Latest · v1.0.12</span>
-            </a>
             <div class="gui-win-btns">
               <span class="gui-win-btn">—</span>
               <span class="gui-win-btn">×</span>
@@ -1166,111 +1199,29 @@
       </div>
     </section>
 
-    <!-- HOW IT WORKS & IN-GAME INJECTION -->
+    <!-- CLIENTS -->
+    <section class="section" id="clients">
+      <h2 class="big rv">Works with</h2>
+      <ul class="rows"><li class="rv "><span>Lunar Client</span><em>1.7 · 1.8</em></li><li class="rv "><span>Vanilla</span><em>1.7 · 1.8</em></li><li class="rv soon"><span>Badlion</span><em>Incoming</em></li><li class="rv soon"><span>OneClient</span><em>Incoming</em></li><li class="rv soon"><span>CheatBreaker</span><em>Incoming</em></li></ul>
+    </section>
+
+    <!-- STEPS -->
     <section class="section" id="how-it-works">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Architecture &amp; Flow</div>
-          <h2 class="section-title">How ATUA downloads &amp; injects in-game</h2>
-          <p class="section-sub">One lightweight executable handles updates, SHA-256 verification, and bridge attachment into your running Minecraft client.</p>
-        </div>
-      </div>
-
-      <div class="steps-grid">
-        <div class="step-card">
-          <span class="step-num">01 · LAUNCH</span>
-          <h3>Download &amp; open ATUA.exe</h3>
-          <p>Download the single <code>ATUA.exe</code> launcher — no ZIP to unpack and no installer needed. Start Minecraft (Lunar Client or Vanilla 1.8.9), open <code>ATUA.exe</code>, and click <strong>Inject</strong>.</p>
-        </div>
-
-        <div class="step-card">
-          <span class="step-num">02 · SYNC &amp; VERIFY</span>
-          <h3>Automatic download &amp; SHA-256 check</h3>
-          <p>While loading, <code>ATUA.exe</code> checks <code>manifest.json</code> for the latest release, downloads the client and <code>bridge_external.dll</code> into <code>%LocalAppData%\ATUA</code>, and verifies the SHA-256 checksum before extracting.</p>
-        </div>
-
-        <div class="step-card">
-          <span class="step-num">03 · IN-GAME BRIDGE</span>
-          <h3>Seamless attach &amp; live updates</h3>
-          <p>ATUA detects the active Java game window, attaches the external bridge over local IPC, and opens the full GUI. Every toggle, slider, and cosmetic updates live in-game — and future releases appear as a <strong>New Update</strong> pill right inside the window.</p>
-        </div>
-      </div>
-
-      <div class="specs-bar">
-        <div class="spec-item">
-          <div class="spec-k">Target Clients</div>
-          <div class="spec-v">Lunar Client &amp; 1.8.9</div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-k">Injection Flow</div>
-          <div class="spec-v">Single-Click External Bridge</div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-k">Release Integrity</div>
-          <div class="spec-v">Automatic SHA-256 Check</div>
-        </div>
-        <div class="spec-item">
-          <div class="spec-k">Updates</div>
-          <div class="spec-v">In-GUI Notification + Auto-Sync</div>
-        </div>
+      <h2 class="big rv">How it works</h2>
+      <div class="tl-wrap"><div class="tl-line"><b id="tlFill"></b></div>
+        <div class="stp"><span>1</span><div><h3>Download one file</h3><p><code>ATUA.exe</code> needs no installer. Download once and it keeps itself up to date automatically.</p></div></div>
+        <div class="stp"><span>2</span><div><h3>Attach to your game</h3><p>Start Lunar Client or Vanilla 1.7 / 1.8, open ATUA and press <strong>Inject</strong>. ATUA finds the game window and connects from the outside.</p></div></div>
+        <div class="stp"><span>3</span><div><h3>Change things live</h3><p>The menu opens in game. Every toggle, slider and color applies immediately, no restart.</p></div></div>
       </div>
     </section>
-
-    <!-- COMPLETE MODULE BREAKDOWN -->
-    <section class="section" id="modules">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Module Reference</div>
-          <h2 class="section-title">Every module, clearly explained</h2>
-          <p class="section-sub">Browse all 50 modules and 9 cosmetic studios by category. Click <strong>Open in Preview</strong> on any card to test its settings above.</p>
-        </div>
-      </div>
-
-      <div class="cat-pills" id="docCatPills"></div>
-      <div class="doc-grid" id="docGrid"></div>
-    </section>
-
-    <!-- COMMUNITY: GITHUB & DISCORD -->
-    <section class="section" id="community">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Links</div>
-          <h2 class="section-title">Repository &amp; Community</h2>
-        </div>
-      </div>
-
-      <div class="comm-grid">
-        <a class="comm-card" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
-          <div class="comm-left">
-            <div class="comm-ico">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-            </div>
-            <div>
-              <h3>GitHub Repository</h3>
-              <p>github.com/atuaproject/atua — official release manifest, launcher download &amp; SHA-256 hashes.</p>
-            </div>
-          </div>
-          <svg class="comm-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
-        </a>
-
-        <a class="comm-card discord-link" href="https://discord.gg/atua" target="_blank" rel="noopener">
-          <div class="comm-left">
-            <div class="comm-ico">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.48 0c-.17-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.08.08 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
-            </div>
-            <div>
-              <h3>Discord Server</h3>
-              <p>Join the ATUA Discord for changelogs, community configs, support, and update pings.</p>
-            </div>
-          </div>
-          <svg class="comm-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
-        </a>
-      </div>
-    </section>
+    <section class="section" id="modules"><h2 class="big rv">Modules</h2><div class="mods"><div class="mcats" id="docCatPills"></div><div class="mlist" id="docGrid"></div></div></section>
 
     <footer>
-      <span>ATUA · Windows 10 / 11 (x64) · Automatic updates via ATUA.exe</span>
-      <span class="hash-pill" id="hashPill">SHA-256: loading...</span>
+      <span>ATUA · Lunar Client &amp; Vanilla 1.7 / 1.8</span>
+      <div class="foot-links">
+        <a class="tl discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">Discord</a>
+        <a class="tl" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </footer>
   </main>
 
@@ -1673,24 +1624,24 @@
     ];
 
     const COSMETICS = [
-      { id:'wings', name:'Wings', sub:'Demon · 1.0x', on:true, icon:'sparkle', desc:'Articulated 3D wings with Demon, Angel, Crystal, Zickzack, and Fire styles plus live flap physics.' },
-      { id:'cape', name:'Cape', sub:'MineCon 2016', on:true, icon:'layers', desc:'Official OptiFine & MineCon cape catalog or custom colored cape with smooth movement sway.' },
-      { id:'hats', name:'Hats', sub:'Halo · 1.00x', on:false, icon:'target', desc:'Curated 3D Blockbench hats & halos including Samurai Kasa, Royal Crown, and Oni Horns.' },
-      { id:'aura', name:'Aura', sub:'Rings · 14 pts', on:false, icon:'wifi-lag', desc:'Animated particle aura styles including Rings, Orbs, Helix, Waterbending, Firebending, and Lightning.' },
-      { id:'trail', name:'Trail', sub:'Cubes · 1.0x', on:false, icon:'route', desc:'Dynamic movement trail behind your player with Cubes, Crystals, Embers, and Frost presets.' },
-      { id:'jumpcircles', name:'Jump Circles', sub:'Shockwave · 1.6r', on:false, icon:'radar', desc:'Expanding ground ring animations triggered on every jump with custom radius and duration.' },
-      { id:'stepglow', name:'Step Glow', sub:'Snow Block · 2 b', on:false, icon:'box-place', desc:'Subtle glowing block highlight beneath your footsteps as you run across terrain.' },
-      { id:'sky', name:'Sky', sub:'Golden Sunset · 1.0x', on:false, icon:'eye', desc:'Animated procedural custom skyboxes (Galaxy, Aurora, Sunset, Eclipse) with atmospheric particles.' },
-      { id:'hiteffects', name:'Hit Effects', sub:'Afterglow · 1.0x', on:false, icon:'zap', desc:'Custom impact particles on melee hits including Afterglow, Shatter, Lightning, and Ember Burst.' },
+      { id:'wings', name:'Wings', sub:'Demon · 1.0x', on:true, img:'./assets/cosmetics/preview-wings.png', desc:'Articulated 3D wings with Demon, Angel, Crystal, Zickzack, and Fire styles plus live flap physics.' },
+      { id:'cape', name:'Cape', sub:'MineCon 2016', on:true, img:'./assets/cosmetics/preview-cape.png', desc:'Official OptiFine & MineCon cape catalog or custom colored cape with smooth movement sway.' },
+      { id:'hats', name:'Hats', sub:'Halo · 1.00x', on:false, img:'./assets/cosmetics/preview-halo.png', desc:'Curated 3D Blockbench hats & halos including Samurai Kasa, Royal Crown, and Oni Horns.' },
+      { id:'aura', name:'Aura', sub:'Rings · 14 pts', on:false, img:'./assets/cosmetics/preview-aura.png', desc:'Animated particle aura styles including Rings, Orbs, Helix, Waterbending, Firebending, and Lightning.' },
+      { id:'trail', name:'Trail', sub:'Cubes · 1.0x', on:false, img:'./assets/cosmetics/preview-trail.png', desc:'Dynamic movement trail behind your player with Cubes, Crystals, Embers, and Frost presets.' },
+      { id:'jumpcircles', name:'Jump Circles', sub:'Shockwave · 1.6r', on:false, img:'./assets/cosmetics/preview-jumpcircles.png', desc:'Expanding ground ring animations triggered on every jump with custom radius and duration.' },
+      { id:'stepglow', name:'Step Glow', sub:'Snow Block · 2 b', on:false, img:'./assets/cosmetics/preview-stepglow.png', desc:'Subtle glowing block highlight beneath your footsteps as you run across terrain.' },
+      { id:'sky', name:'Sky', sub:'Golden Sunset · 1.0x', on:false, img:'./assets/cosmetics/preview-sky.png', desc:'Animated procedural custom skyboxes (Galaxy, Aurora, Sunset, Eclipse) with atmospheric particles.' },
+      { id:'hiteffects', name:'Hit Effects', sub:'Afterglow · 1.0x', on:false, img:'./assets/cosmetics/preview-hiteffects.png', desc:'Custom impact particles on melee hits including Afterglow, Shatter, Lightning, and Ember Burst.' },
     ];
 
     const THEMES = [
-      { name:'Rose',    color:'#e84c73' },
-      { name:'Gold',    color:'#f6c844' },
+      { name:'Gold',    color:'#ffd056' },
+      { name:'Yellow',  color:'#ffd60a' },
       { name:'Sky',     color:'#38bdf8' },
       { name:'Emerald', color:'#34d399' },
+      { name:'Rose',    color:'#e84c73' },
       { name:'Violet',  color:'#a78bfa' },
-      { name:'Mono',    color:'#e5e5e5' },
     ];
 
     // Initialize state per module
@@ -1703,7 +1654,7 @@
     let activeTab = 'combat';
     let searchQuery = '';
     let openDetailId = null;
-    let activeTheme = '#e84c73';
+    let activeTheme = '#ffd056';
 
     const guiScroll = document.getElementById('guiScroll');
     const guiNavTrack = document.getElementById('guiNavTrack');
@@ -1862,7 +1813,7 @@
             <div class="cos-grid">
               ${COSMETICS.map(c => `
                 <div class="cos-card" data-cos="${c.id}">
-                  <div class="cos-well">${iconSvg(c.icon)}</div>
+                  <div class="cos-well"><img src="${c.img}" alt="${c.name}" loading="lazy"></div>
                   <div class="cos-foot">
                     <div>
                       <div class="cos-title">${c.name}</div>
@@ -2092,19 +2043,11 @@
     renderDocSection();
     requestAnimationFrame(syncNavPill);
 
-    // Live manifest.json sync (version, size, SHA-256, Discord URL)
+    // Live manifest.json sync (keeps download & Discord links always up to date)
     fetch('./manifest.json', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(m => {
         if (!m) return;
-        if (m.version) {
-          document.getElementById('navVersion').textContent = 'v' + m.version;
-          document.getElementById('metaVersion').textContent = 'v' + m.version;
-          document.getElementById('guiUpdateLabel').textContent = 'Latest · v' + m.version;
-        }
-        if (m.size) {
-          document.getElementById('metaSize').textContent = (m.size / (1024 * 1024)).toFixed(1) + ' MB';
-        }
         if (m.loaderUrl) {
           const href = './' + m.loaderUrl.replace(/^\.?\//, '');
           document.querySelectorAll('.dl-exe-link').forEach(a => a.href = href);
@@ -2112,15 +2055,32 @@
         if (m.discordUrl) {
           document.querySelectorAll('.discord-link').forEach(a => a.href = m.discordUrl);
         }
-        if (m.sha256) {
-          const pill = document.getElementById('hashPill');
-          pill.textContent = 'SHA-256: ' + m.sha256.slice(0, 24) + '...';
-          pill.title = m.sha256;
-        }
       })
-      .catch(() => {
-        document.getElementById('hashPill').textContent = 'SHA-256 verified on download';
-      });
-  </script>
+      .catch(() => {});
+
+  (function(){
+    var p=document.createElement('div');p.id='prog';document.body.appendChild(p);
+    var g=document.querySelector('.gui-stage-outer'),sh=document.getElementById('guiShell');
+    function fit(){sh.style.zoom=Math.min(1.22,g.clientWidth/880);requestAnimationFrame(syncNavPill);}
+    addEventListener('resize',fit);fit();
+    var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.12});
+    document.querySelectorAll('.rv,.gui-stage-outer').forEach(function(el){
+      if(el.tagName==='LI')el.style.setProperty('--i',[].indexOf.call(el.parentNode.children,el));
+      el.classList.add('rv');io.observe(el);});
+    var st=[].slice.call(document.querySelectorAll('.stp')),fill=document.getElementById('tlFill'),wrap=document.querySelector('.tl-wrap');
+    function f(){var h=document.documentElement;p.style.transform='scaleX('+h.scrollTop/(h.scrollHeight-innerHeight||1)+')';
+      var r=wrap.getBoundingClientRect(),t=Math.min(1,Math.max(0,(innerHeight*.6-r.top)/r.height));fill.style.height=t*100+'%';
+      st.forEach(function(x){x.classList.toggle('on',x.getBoundingClientRect().top<innerHeight*.62);});}
+    var cats=[];MODULES.forEach(function(m){if(cats.indexOf(m.cat)<0)cats.push(m.cat);});
+    cats.push('cosmetics');
+    var cw=document.getElementById('docCatPills'),lw=document.getElementById('docGrid'),cur=cats[0];
+    function listFor(cat){return cat==='cosmetics'?COSMETICS:MODULES.filter(function(m){return m.cat===cat;});}
+    function draw(){lw.innerHTML=listFor(cur).map(function(m,i){return '<div class="mrow" style="--i:'+i+'"><b>'+m.name+'</b><span>'+(m.desc||'').split(/\.\s/)[0].replace(/\.$/,'')+'</span></div>';}).join('');
+      [].forEach.call(cw.children,function(b){b.classList.toggle('on',b.dataset.c===cur);});}
+    cw.innerHTML=cats.map(function(c){return '<button data-c="'+c+'">'+c+'<i>'+listFor(c).length+'</i></button>';}).join('');
+    cw.addEventListener('click',function(e){var b=e.target.closest('button');if(b){cur=b.dataset.c;draw();}});draw();
+    addEventListener('scroll',function(){requestAnimationFrame(f);},{passive:true});f();
+  })();
+</script>
 </body>
 </html>
