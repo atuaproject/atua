@@ -1,460 +1,622 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ATUA — Control Minecraft from the outside</title>
+  <title>atua — external minecraft client</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #09090b;
-      --surface: #111114;
-      --card: #151519;
-      --card-2: #1c1c21;
-      --card-hover: #222228;
-      --border: #232329;
-      --border-strong: #32323b;
-      --text: #f0f0f3;
-      --sub: #9e9ea8;
-      --muted: #6c6c76;
+    :root, [data-theme="dark"] {
+      --bg-primary: #000000;
+      --bg-surface: #0c0c0c;
+      --bg-popup: #0a0a0a;
+      --bg-elevated: #121212;
+      --bg-hover: #181818;
+      --border-subtle: #262626;
+      --border-strong: #383838;
+      --text-primary: #ffffff;
+      --text-muted: #8f8a88;
+      --text-dim: #5e5957;
       --accent: #ffd056;
-      --accent-soft: rgba(255, 208, 86, 0.14);
-      --accent-ink: #17171a;
+      --accent-glow: #ffe28a;
+      --accent-dim: #9e7c24;
+      --accent-ink: #1e1e1e;
       --gui-accent: #ffd056;
       --gui-accent-soft: rgba(255, 208, 86, 0.15);
+      /* Compatibility vars for embedded 1:1 ATUA GUI preview */
+      --bg: #000000;
+      --surface: #111114;
+      --card: #161616;
+      --card-2: #1c1c1c;
+      --card-hover: #222222;
+      --border: #262626;
+      --text: #ebebeb;
+      --sub: #9b9b9b;
+      --muted: #696969;
+      --accent-soft: rgba(255, 208, 86, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html {
+      font-size: 112.5%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       line-height: 1.5;
       overflow-x: clip;
       position: relative;
     }
 
-    /* Subtle top radial warm ambient glow */
-    body::before {
-      content: "";
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    /* ============================================================
+       SUBTLE PIXELATED WATERMARK SILHOUETTES (1:1 timewarp motif)
+       ============================================================ */
+    .tw-wm {
       position: fixed;
-      inset: -120px 0 auto 0;
-      height: 520px;
-      background: radial-gradient(620px 280px at 18% 0%, rgba(255, 208, 86, 0.08), transparent 70%),
-                  radial-gradient(520px 260px at 84% 10%, rgba(255, 208, 86, 0.045), transparent 72%);
       pointer-events: none;
       z-index: 0;
+      opacity: 0.13;
+      color: #242424;
+      user-select: none;
+    }
+    .tw-wm-tr {
+      top: -90px;
+      right: -70px;
+      width: 540px;
+      height: 540px;
+      transform: rotate(7deg);
+    }
+    .tw-wm-bl {
+      bottom: -110px;
+      left: -80px;
+      width: 560px;
+      height: 560px;
+      transform: rotate(-8deg);
     }
 
-    #prog {
+    /* Bottom ambient gold radial glow (1:1 .hero-closer-glow in gold) */
+    .hero-closer-glow {
       position: fixed;
-      top: 0;
       left: 0;
-      height: 2px;
-      width: 100%;
-      background: linear-gradient(90deg, var(--accent), #ffe599);
-      transform: scaleX(0);
-      transform-origin: 0 0;
-      z-index: 80;
+      right: 0;
+      bottom: 0;
+      height: 58vh;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        ellipse 55% 55% at 50% 100%,
+        rgba(255, 208, 86, 0.15) 0%,
+        rgba(255, 208, 86, 0.055) 40%,
+        transparent 70%
+      );
+      filter: blur(40px);
     }
 
-    .wrap {
+    /* ============================================================
+       FIXED TOP NAVBAR (1:1 h-16, blur, gold 50% hairline)
+       ============================================================ */
+    .tw-nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 64px;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.60);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255, 208, 86, 0.48);
+    }
+    .tw-nav-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .tw-nav-left, .tw-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .tw-nav-right { margin-left: auto; }
+    .tw-nav-link {
       position: relative;
-      z-index: 1;
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 0 40px;
-    }
-
-    /* ============================================================
-       TOP NAVIGATION BAR
-       ============================================================ */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(9, 9, 11, 0.78);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .top-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 14px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(255, 208, 86, 0.18), rgba(255, 208, 86, 0.04));
-      border: 1px solid rgba(255, 208, 86, 0.35);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .mark {
-      font: 700 22px 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.04em;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .nav-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      text-decoration: none;
-      font-size: 13px;
+      gap: 0.42rem;
+      font-size: 1.02rem;
       font-weight: 500;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 10px;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, background 0.2s, color 0.2s;
-      white-space: nowrap;
-    }
-
-    .nav-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
-    .nav-btn:hover {
-      background: var(--card-2);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .nav-btn.discord:hover { border-color: rgba(88, 101, 242, 0.65); color: #fff; }
-    .nav-btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-    }
-    .nav-btn.primary:hover {
-      background: #ffd970;
-      border-color: #ffd970;
-      color: var(--accent-ink);
-    }
-
-    /* ============================================================
-       HERO SECTION (SMOOTH LATERAL ENTRANCE)
-       ============================================================ */
-    .hero {
-      padding: 108px 0 56px;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(255, 208, 86, 0.09);
-      border: 1px solid rgba(255, 208, 86, 0.22);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 24px;
-      opacity: 0;
-      transform: translateX(-34px);
-      animation: slideInX 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
-    }
-
-    .hero-eyebrow .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .hero h1 {
-      font: 700 clamp(42px, 8vw, 108px) / 0.98 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.045em;
-      margin-bottom: 36px;
-    }
-
-    .ln { display: block; overflow: hidden; padding-bottom: 0.07em; }
-    .ln.y { color: var(--accent); }
-    .ln i {
-      display: block;
-      font-style: normal;
-      opacity: 0;
-      transform: translateX(-56px);
-      animation: slideInX 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
-    }
-    .ln.y i {
-      transform: translateX(56px);
-      animation-delay: 0.32s;
-    }
-
-    @keyframes slideInX {
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .hero-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 28px;
-      flex-wrap: wrap;
-      opacity: 0;
-      transform: translateX(-36px);
-      animation: slideInX 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards;
-    }
-
-    .hero-foot p {
-      max-width: 440px;
-      font-size: 16.5px;
-      color: var(--sub);
-      line-height: 1.6;
-    }
-
-    .cta-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      text-decoration: none;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-size: 14.5px;
-      font-weight: 600;
-      padding: 13px 24px;
-      border-radius: 12px;
-      border: 1px solid var(--accent);
-      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, background 0.16s;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: #ffd970;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(255, 208, 86, 0.22);
-    }
-
-    .btn-social {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      font-weight: 500;
-      padding: 12px 18px;
-      border-radius: 12px;
-      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    }
-
-    .btn-social svg { width: 17px; height: 17px; flex-shrink: 0; }
-    .btn-social:hover {
-      background: var(--card-2);
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-    .btn-social.discord-btn:hover {
-      border-color: rgba(88, 101, 242, 0.7);
-      box-shadow: 0 10px 26px rgba(88, 101, 242, 0.16);
-    }
-
-    .meta-line {
-      margin-top: 24px;
-      font-size: 12.5px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      opacity: 0;
-      transform: translateX(-28px);
-      animation: slideInX 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
-    }
-
-    .meta-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--sub);
-    }
-    .meta-chip svg { width: 14px; height: 14px; color: var(--accent); }
-    .meta-dot { opacity: 0.4; }
-
-    /* ============================================================
-       COLLAPSIBLE 1:1 INTERACTIVE PREVIEW SECTION
-       ============================================================ */
-    .section { padding: 84px 0 20px; }
-    #preview { padding-top: 24px; }
-
-    .preview-dock {
-      background: linear-gradient(180deg, #141418 0%, #101014 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      transition: border-color 0.28s ease, box-shadow 0.28s ease;
-    }
-    .preview-dock:hover { border-color: var(--border-strong); }
-    .preview-dock.open {
-      border-color: rgba(255, 208, 86, 0.32);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-    }
-
-    .preview-bar {
-      width: 100%;
-      appearance: none;
+      color: #c8c4c2;
       background: transparent;
       border: 0;
-      color: inherit;
-      font-family: inherit;
-      padding: 20px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
       cursor: pointer;
-      text-align: left;
+      transition: color 0.2s ease, opacity 0.2s ease;
+      letter-spacing: -0.01em;
+    }
+    .tw-nav-link:hover, .tw-nav-link.active { color: #ffffff; }
+    .tw-nav-link.accent { color: var(--accent); font-weight: 500; }
+    .tw-nav-link.accent:hover { color: var(--accent-glow); }
+    .tw-new-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent-glow);
+      letter-spacing: 0.01em;
     }
 
-    .preview-bar-left {
+    .tw-burger {
+      display: none;
+      margin-left: auto;
+      background: transparent;
+      border: 0;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .tw-mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(6, 6, 6, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 208, 86, 0.35);
+      padding: 1.1rem 1.6rem 1.4rem;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .tw-mobile-drawer.open { display: flex; }
+
+    /* ============================================================
+       SPA VIEW CONTAINER
+       ============================================================ */
+    .tw-view {
+      display: none;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding-top: 64px;
+    }
+    .tw-view.active { display: flex; flex-direction: column; }
+
+    /* Staggered reveal animation (1:1 [data-hero]) */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-reveal].revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       HOME VIEW (1:1 FULL-VIEWPORT HERO + 2x2 FEATURES + CLOSER)
+       ============================================================ */
+    .home-section {
+      flex: 1;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 4.2rem 2rem 3.2rem;
       display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
+      flex-direction: column;
     }
-
-    .preview-badge-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(255, 208, 86, 0.11);
-      border: 1px solid rgba(255, 208, 86, 0.28);
-      color: var(--accent);
+    .home-grid {
       display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      grid-template-columns: 1fr 1.1fr;
+      gap: 5rem;
+      align-items: start;
+      margin-top: 1.5rem;
     }
-    .preview-bar:hover .preview-badge-icon { transform: scale(1.06); }
-
-    .preview-bar-title {
-      font: 700 18px 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .preview-live-tag {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
+    .hero-h1 {
+      font-size: clamp(2.45rem, 4.4vw, 3.65rem);
       font-weight: 600;
-      color: var(--accent);
-      background: rgba(255, 208, 86, 0.12);
-      border: 1px solid rgba(255, 208, 86, 0.25);
-      padding: 2px 8px;
-      border-radius: 999px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: #ffffff;
     }
-
-    .preview-bar-sub {
-      font-size: 13px;
-      color: var(--sub);
-      margin-top: 2px;
-    }
-
-    .preview-toggle-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .tw-pill {
+      display: inline-block;
       background: var(--accent);
       color: var(--accent-ink);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      flex-shrink: 0;
-      transition: transform 0.22s ease, background 0.2s;
+      border-radius: 9999px;
+      padding: 0.04em 0.30em 0.08em;
+      margin: 0 0.08em;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.14);
+      line-height: 1.06;
+      vertical-align: baseline;
     }
-    .preview-dock.open .preview-toggle-pill {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
+    .hero-lead {
+      margin-top: 1.65rem;
+      max-width: 28rem;
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1.62;
+      background: linear-gradient(180deg, #4b4948 0%, #ffffff 48%, #474544 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
-    .preview-toggle-pill svg {
-      width: 15px;
-      height: 15px;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    .hero-links {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      flex-wrap: wrap;
     }
-    .preview-dock.open .preview-toggle-pill svg { transform: rotate(180deg); }
+    .tw-arrow-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #d4d0ce;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .tw-arrow-link svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tw-arrow-link:hover { color: #ffffff; }
+    .tw-arrow-link:hover svg { transform: translateX(6px); }
 
-    /* Smooth accordion body */
-    .preview-collapse {
+    /* Right column: 2x2 borderless icon + copy feature blocks */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.8rem;
+      row-gap: 3rem;
+      padding-top: 0.35rem;
+    }
+    .feat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .feat-ico {
+      width: 26px;
+      height: 26px;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+      opacity: 0.92;
+    }
+    .feat-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #d8d4d2;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.45rem;
+    }
+    .feat-desc {
+      font-size: 0.86rem;
+      line-height: 1.58;
+      color: var(--text-dim);
+      max-width: 17rem;
+    }
+
+    /* Lower hero closer CTA (1:1 .hero-closer + .cta-pill circular clip-path fill) */
+    .hero-closer {
+      margin-top: auto;
+      padding-top: 4.5rem;
+      text-align: center;
+    }
+    .hero-closer-line {
+      font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #3f3d3c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+    .cta-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.24em 0.72em 0.28em;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 208, 86, 0.22);
+      color: var(--accent);
+      overflow: hidden;
+      cursor: pointer;
+      transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.45s ease,
+                  box-shadow 0.45s ease;
+    }
+    .cta-pill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      clip-path: circle(0% at 50% 50%);
+      transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 0;
+    }
+    .cta-pill span { position: relative; z-index: 1; }
+    .cta-pill:hover {
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      box-shadow: 0 0 36px rgba(255, 208, 86, 0.25);
+    }
+    .cta-pill:hover::after { clip-path: circle(85% at 50% 50%); }
+
+    /* Corner utility icons (bottom-right) */
+    .corner-links {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.35rem;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 1.05rem;
+    }
+    .corner-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      color: #767676;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .corner-btn:hover { color: var(--accent); transform: translateY(-1px); }
+    .corner-btn svg { width: 20px; height: 20px; }
+
+    /* ============================================================
+       SUB-PAGES (/modules, /changelog, /faq)
+       ============================================================ */
+    .sub-wrap {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2.8rem 2rem 5rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      margin-bottom: 1.8rem;
+      transition: color 0.2s ease;
+    }
+    .back-link:hover { color: var(--accent); }
+    .back-link svg { width: 16px; height: 16px; transition: transform 0.2s ease; }
+    .back-link:hover svg { transform: translateX(-4px); }
+
+    /* Modules 2-column showcase */
+    .modules-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+    .modules-intro h1 {
+      font-size: clamp(2rem, 3.2vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .modules-intro p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 1.4rem;
+    }
+    .client-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.8rem;
+    }
+    .client-pill {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #cfcbca;
+      background: #0e0e0e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.28rem 0.72rem;
+    }
+    .client-pill b { color: var(--accent); font-weight: 500; }
+    .tw-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--accent);
+      color: #000000;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.68rem 1.35rem;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .tw-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* Interactive GUI stage wrapper (1:1 .tw-menu-preview framing) */
+    .modules-stage-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .modules-stage-wrap .gui-shell {
+      border-radius: 22px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+
+    /* Changelog vertical feed */
+    .cl-list {
+      max-width: 780px;
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+    }
+    .cl-card {
+      padding-bottom: 2.2rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .cl-card:last-child { border-bottom: 0; }
+    .cl-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .cl-date {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .cl-ver {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: #101010;
+      border: 1px solid var(--border-subtle);
+      padding: 0.16rem 0.55rem;
+      border-radius: 8px;
+    }
+    .cl-badge-new {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent);
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+    }
+    .cl-ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .cl-ul li {
+      position: relative;
+      padding-left: 1.1rem;
+      font-size: 0.9rem;
+      color: #a8a3a1;
+      line-height: 1.55;
+    }
+    .cl-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* FAQ hairline-separated accordion */
+    .faq-head {
+      max-width: 780px;
+      margin-bottom: 2.2rem;
+    }
+    .faq-head h1 {
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+    }
+    .faq-head p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+    .faq-head p a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+    .faq-list {
+      max-width: 820px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .faq-q {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.2rem 0;
+      background: transparent;
+      border: 0;
+      color: #f0ecea;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .faq-q:hover { color: var(--accent); }
+    .faq-q svg {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+    }
+    .faq-item.open .faq-q svg { transform: rotate(45deg); color: var(--accent); }
+    .faq-a {
       display: grid;
       grid-template-rows: 0fr;
-      transition: grid-template-rows 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .preview-dock.open .preview-collapse {
-      grid-template-rows: 1fr;
-    }
-    .preview-collapse-inner {
+    .faq-item.open .faq-a { grid-template-rows: 1fr; }
+    .faq-a-inner {
       overflow: hidden;
     }
-    .preview-stage-pad {
-      padding: 4px 24px 28px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 0.38s ease 0.08s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
-    }
-    .preview-dock.open .preview-stage-pad {
-      opacity: 1;
-      transform: none;
+    .faq-a p {
+      padding-bottom: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.65;
     }
 
-    .preview-hint-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 2px 14px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .preview-hint-row strong { color: var(--sub); font-weight: 500; }
-
+    /* ============================================================
+       EMBEDDED 1:1 ATUA WPF CLIENT PREVIEW STYLES
+       ============================================================ */
     /* ============================================================
        1:1 REAL ATUA EXTERNAL GUI REPLICA (880 x 600)
        ============================================================ */
@@ -1138,438 +1300,188 @@
     }
     .gui-toast.show { opacity: 1; transform: none; }
 
-    /* ============================================================
-       WORKS WITH / CLIENTS SECTION (WITH REAL BRAND LOGOS)
-       ============================================================ */
-    .big {
-      font: 700 clamp(30px, 4.6vw, 54px) / 1.02 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.04em;
-      margin: 0 0 32px;
-    }
 
-    .rows { list-style: none; margin: 0; padding: 0; }
-    .rows li {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 20px 0;
-      transition: padding-left 0.42s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s;
-    }
-    .rows li::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1px;
-      background: var(--border);
-      transform: scaleX(0);
-      transform-origin: 0 0;
-      transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms);
-    }
-    .rows li.in::after { transform: none; }
-    .rows li:hover { padding-left: 14px; color: var(--accent); }
-
-    .client-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      min-width: 0;
-    }
-    .client-ico {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      flex-shrink: 0;
-      transition: border-color 0.25s, transform 0.25s;
-    }
-    .rows li:hover .client-ico { border-color: rgba(255, 208, 86, 0.45); transform: scale(1.05); }
-    .rows li.soon .client-ico { color: #5c5c66; opacity: 0.7; }
-
-    .client-name {
-      font: 600 clamp(22px, 3.6vw, 42px) / 1.08 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.035em;
-    }
-    .rows em {
-      font: 500 13.5px 'Inter', sans-serif;
-      font-style: normal;
-      color: var(--sub);
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 208, 86, 0.08);
-      border: 1px solid rgba(255, 208, 86, 0.24);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    .rows .soon { color: #5c5c66; }
-    .rows .soon em {
-      background: transparent;
-      border-color: var(--border-strong);
-      color: #6c6c76;
-      font-size: 12px;
-    }
+    /* Override inside modules preview so Inter & crisp pixel sizes match WPF 1:1 */
+    .gui-shell { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .gui-shell * { line-height: 1.4; }
 
     /* ============================================================
-       HOW IT WORKS TIMELINE
+       RESPONSIVE
        ============================================================ */
-    .tl-wrap { position: relative; padding-left: 66px; }
-    .tl-line { position: absolute; left: 17px; top: 10px; bottom: 10px; width: 2px; background: var(--border); border-radius: 2px; }
-    .tl-line b { display: block; width: 100%; height: 0; background: var(--accent); border-radius: 2px; }
-
-    .stp {
-      position: relative;
-      display: flex;
-      gap: 24px;
-      padding: 0 0 54px;
-      opacity: 0.34;
-      transition: opacity 0.55s ease;
+    @media (max-width: 1080px) {
+      .home-grid { grid-template-columns: 1fr; gap: 3.2rem; }
+      .modules-layout { grid-template-columns: 1fr; gap: 2rem; }
     }
-    .stp:last-child { padding-bottom: 12px; }
-    .stp > .stp-badge {
-      position: absolute;
-      left: -66px;
-      top: 0;
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      color: var(--sub);
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .stp > .stp-badge svg { width: 16px; height: 16px; }
-    .stp.on { opacity: 1; }
-    .stp.on > .stp-badge {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-      box-shadow: 0 8px 24px rgba(255, 208, 86, 0.24);
-    }
-    .stp h3 {
-      font: 600 24px 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.03em;
-      margin: 0 0 6px;
-    }
-    .stp p { color: var(--sub); max-width: 480px; font-size: 15px; line-height: 1.6; }
-    .stp code {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-size: 13px;
-      color: var(--accent);
-    }
-
-    /* ============================================================
-       MODULES DIRECTORY (FIXED MOBILE HEADERS & NUMBERS)
-       ============================================================ */
-    .mods { display: grid; grid-template-columns: 248px 1fr; gap: 52px; }
-    .mcats {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: sticky;
-      top: 84px;
-      align-self: start;
-    }
-    .mcats button {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font: 600 22px 'Bricolage Grotesque', sans-serif;
-      letter-spacing: -0.025em;
-      text-transform: capitalize;
-      color: #666672;
-      padding: 9px 10px 9px 0;
-      border-radius: 10px;
-      transition: color 0.22s, padding-left 0.32s cubic-bezier(0.16, 1, 0.3, 1), background 0.22s;
-      text-align: left;
-    }
-    .mcats button i {
-      font: 600 11.5px 'Inter', sans-serif;
-      font-style: normal;
-      letter-spacing: 0;
-      font-variant-numeric: tabular-nums;
-      color: #7c7c88;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 999px;
-      transition: all 0.2s ease;
-    }
-    .mcats button:hover { color: var(--text); }
-    .mcats button.on { color: var(--accent); padding-left: 10px; }
-    .mcats button.on i {
-      background: rgba(255, 208, 86, 0.14);
-      border-color: rgba(255, 208, 86, 0.35);
-      color: var(--accent);
-    }
-
-    .mlist { min-width: 0; }
-    .mrow {
-      display: grid;
-      grid-template-columns: 36px 190px 1fr auto;
-      align-items: center;
-      gap: 14px;
-      padding: 15px 6px;
-      border-bottom: 1px solid var(--border);
-      animation: rowSlideX 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-      animation-delay: calc(var(--i, 0) * 32ms);
-      cursor: pointer;
-      border-radius: 8px;
-      transition: background 0.18s ease, padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .mrow:hover {
-      background: rgba(255, 255, 255, 0.025);
-      padding-left: 12px;
-    }
-    .mrow-ico {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      color: var(--sub);
-      flex-shrink: 0;
-    }
-    .mrow-ico svg { width: 15px; height: 15px; }
-    .mrow-ico img { width: 24px; height: 24px; object-fit: contain; }
-    .mrow b { font-weight: 600; font-size: 15px; color: var(--text); }
-    .mrow span { color: var(--sub); font-size: 13.5px; }
-    .mrow-open {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      background: var(--card);
-      padding: 4px 10px;
-      border-radius: 7px;
-      white-space: nowrap;
-      transition: color 0.18s, border-color 0.18s;
-    }
-    .mrow:hover .mrow-open { color: var(--accent); border-color: rgba(255, 208, 86, 0.4); }
-
-    @keyframes rowSlideX {
-      from { opacity: 0; transform: translateX(-24px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-
-    /* ============================================================
-       LATERAL / SIDEWAYS SCROLL REVEAL ANIMATIONS
-       ============================================================ */
-    .rv-l {
-      opacity: 0;
-      transform: translateX(-42px);
-      transition: opacity 0.92s cubic-bezier(0.16, 1, 0.3, 1), transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
-      transition-delay: calc(var(--i, 0) * 85ms);
-    }
-    .rv-r {
-      opacity: 0;
-      transform: translateX(42px);
-      transition: opacity 0.92s cubic-bezier(0.16, 1, 0.3, 1), transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
-      transition-delay: calc(var(--i, 0) * 85ms);
-    }
-    .rv-l.in, .rv-r.in {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 48px;
-      margin-top: 84px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .foot-brand { display: flex; align-items: center; gap: 10px; color: var(--sub); }
-    .foot-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    /* ============================================================
-       MOBILE RESPONSIVE
-       ============================================================ */
-    @media (max-width: 820px) {
-      .wrap, .top-inner { padding-left: 20px; padding-right: 20px; }
-      .top-actions .nav-btn span.hide-xs { display: none; }
-      .hero { padding: 64px 0 36px; }
-      .hero-foot { flex-direction: column; align-items: flex-start; gap: 20px; }
-      .preview-bar { padding: 16px; flex-direction: column; align-items: flex-start; }
-      .preview-toggle-pill { width: 100%; justify-content: center; }
-      .preview-stage-pad { padding: 4px 12px 18px; }
-      .mods { grid-template-columns: 1fr; gap: 22px; }
-      .mcats {
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .mcats button {
-        font-family: 'Inter', sans-serif;
-        font-size: 13.5px;
-        font-weight: 600;
-        padding: 8px 12px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        gap: 8px;
-      }
-      .mcats button.on {
-        padding-left: 12px;
-        background: rgba(255, 208, 86, 0.12);
-        border-color: rgba(255, 208, 86, 0.45);
-      }
-      .mcats button i {
-        font-size: 11px;
-        padding: 1px 7px;
-      }
-      .mrow {
-        grid-template-columns: 32px 1fr;
-        gap: 6px 12px;
-        padding: 14px 4px;
-      }
-      .mrow span { grid-column: 2; }
-      .mrow-open { display: none; }
-      .tl-wrap { padding-left: 52px; }
-      .stp > .stp-badge { left: -52px; width: 32px; height: 32px; }
-      .tl-line { left: 15px; }
-      .client-ico { width: 36px; height: 36px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .rv-l, .rv-r, .ln i, .hero-eyebrow, .hero-foot, .meta-line, .mrow {
-        opacity: 1 !important;
-        transform: none !important;
-        animation: none !important;
-        transition: none !important;
-      }
+    @media (max-width: 780px) {
+      html { font-size: 100%; }
+      .tw-nav-left, .tw-nav-right { display: none; }
+      .tw-burger { display: inline-flex; }
+      .tw-nav-inner { padding: 0 1.25rem; }
+      .home-section, .sub-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .feat-grid { grid-template-columns: 1fr; row-gap: 2rem; }
+      .hero-closer { padding-top: 3rem; }
     }
   </style>
 </head>
 <body>
-  <div id="prog"></div>
+  <!-- Subtle pixelated geometric ATUA watermarks (1:1 timewarp canvas framing) -->
+  <svg class="tw-wm tw-wm-tr" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="6" height="1"/>
+    <rect x="4" y="3" width="3" height="2"/><rect x="9" y="3" width="3" height="2"/>
+    <rect x="3" y="5" width="3" height="3"/><rect x="10" y="5" width="3" height="3"/>
+    <rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="4"/>
+    <rect x="11" y="10" width="3" height="4"/><rect x="1" y="14" width="4" height="1"/>
+    <rect x="11" y="14" width="4" height="1"/>
+  </svg>
+  <svg class="tw-wm tw-wm-bl" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="6" height="1"/>
+    <rect x="4" y="3" width="3" height="2"/><rect x="9" y="3" width="3" height="2"/>
+    <rect x="3" y="5" width="3" height="3"/><rect x="10" y="5" width="3" height="3"/>
+    <rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="4"/>
+    <rect x="11" y="10" width="3" height="4"/><rect x="1" y="14" width="4" height="1"/>
+    <rect x="11" y="14" width="4" height="1"/>
+  </svg>
+  <div class="hero-closer-glow" aria-hidden="true"></div>
 
-  <!-- TOP HEADER WITH CUSTOM ATUA LOGO + PROPER BUTTONS -->
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="#">
-        <span class="brand-logo" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.5L21 19.5H16.3L12 11.2L7.7 19.5H3L12 2.5Z" fill="currentColor"/>
-            <path d="M9.6 17.2H14.4L12 12.6L9.6 17.2Z" fill="#09090b"/>
-          </svg>
-        </span>
-        <span class="mark">atua</span>
-      </a>
-
-      <div class="top-actions">
-        <a class="nav-btn discord discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          <span class="hide-xs">Discord</span>
-        </a>
-        <a class="nav-btn" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.649.5.5 5.649.5 12c0 5.084 3.292 9.397 7.865 10.919.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.963-3.199.695-3.874-1.542-3.874-1.542-.523-1.329-1.277-1.682-1.277-1.682-1.044-.714.079-.7.079-.7 1.154.081 1.762 1.185 1.762 1.185 1.026 1.758 2.692 1.25 3.348.956.104-.743.402-1.25.731-1.538-2.554-.291-5.239-1.277-5.239-5.684 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.46.112-3.044 0 0 .966-.309 3.163 1.179a11.02 11.02 0 0 1 2.88-.387c.977.005 1.962.132 2.881.387 2.195-1.488 3.16-1.179 3.16-1.179.627 1.584.233 2.754.114 3.044.738.805 1.184 1.832 1.184 3.088 0 4.418-2.69 5.39-5.252 5.675.413.356.781 1.058.781 2.132 0 1.54-.014 2.782-.014 3.16 0 .308.207.667.791.554C20.213 21.392 23.5 17.082 23.5 12 23.5 5.649 18.351.5 12 .5z"/></svg>
-          <span class="hide-xs">GitHub</span>
-        </a>
-        <a class="nav-btn primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span>Download</span>
-        </a>
+  <!-- FIXED TOP NAVBAR -->
+  <header class="tw-nav">
+    <div class="tw-nav-inner">
+      <nav class="tw-nav-left" aria-label="Primary">
+        <button class="tw-nav-link active" data-route="home" type="button">home</button>
+        <button class="tw-nav-link" data-route="modules" type="button">modules</button>
+        <button class="tw-nav-link" data-route="changelog" type="button">changelog <span class="tw-new-tag">new</span></button>
+        <button class="tw-nav-link" data-route="faq" type="button">faq</button>
+      </nav>
+      <div class="tw-nav-right">
+        <a class="tw-nav-link discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord</a>
+        <a class="tw-nav-link accent dl-exe-link" href="./downloads/ATUA.exe" download>get atua</a>
       </div>
+      <button class="tw-burger" id="twBurger" type="button" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-eyebrow"><span class="dot"></span><span>Lunar · Badlion · OneClient · CheatBreaker · Vanilla</span></div>
-      <h1>
-        <span class="ln"><i>Control Minecraft</i></span>
-        <span class="ln y"><i>from the outside.</i></span>
-      </h1>
-      <div class="hero-foot">
-        <p>ATUA runs beside your game, never inside your mod folder. 53 modules across 6 tabs, one single launcher.</p>
-        <div class="cta-row">
-          <a class="btn-primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-            <span>Download</span>
-          </a>
-          <a class="btn-social discord-btn discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-            <span>Discord</span>
-          </a>
-          <a class="btn-social" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.649.5.5 5.649.5 12c0 5.084 3.292 9.397 7.865 10.919.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.963-3.199.695-3.874-1.542-3.874-1.542-.523-1.329-1.277-1.682-1.277-1.682-1.044-.714.079-.7.079-.7 1.154.081 1.762 1.185 1.762 1.185 1.026 1.758 2.692 1.25 3.348.956.104-.743.402-1.25.731-1.538-2.554-.291-5.239-1.277-5.239-5.684 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.46.112-3.044 0 0 .966-.309 3.163 1.179a11.02 11.02 0 0 1 2.88-.387c.977.005 1.962.132 2.881.387 2.195-1.488 3.16-1.179 3.16-1.179.627 1.584.233 2.754.114 3.044.738.805 1.184 1.832 1.184 3.088 0 4.418-2.69 5.39-5.252 5.675.413.356.781 1.058.781 2.132 0 1.54-.014 2.782-.014 3.16 0 .308.207.667.791.554C20.213 21.392 23.5 17.082 23.5 12 23.5 5.649 18.351.5 12 .5z"/></svg>
-            <span>GitHub</span>
-          </a>
+  <div class="tw-mobile-drawer" id="twMobileDrawer">
+    <button class="tw-nav-link" data-route="home" type="button">home</button>
+    <button class="tw-nav-link" data-route="modules" type="button">modules</button>
+    <button class="tw-nav-link" data-route="changelog" type="button">changelog <span class="tw-new-tag">new</span></button>
+    <button class="tw-nav-link" data-route="faq" type="button">faq</button>
+    <a class="tw-nav-link discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord</a>
+    <a class="tw-nav-link accent dl-exe-link" href="./downloads/ATUA.exe" download>get atua</a>
+  </div>
+
+  <!-- ============================================================
+       VIEW 1: HOME (1:1 timewarp.club layout in ATUA gold #FFD056)
+       ============================================================ -->
+  <main class="tw-view active" id="view-home">
+    <section class="home-section">
+      <div class="home-grid">
+        <div>
+          <h1 class="hero-h1" data-reveal style="transition-delay:40ms">
+            why <span class="tw-pill">atua</span><br>?
+          </h1>
+          <p class="hero-lead" data-reveal style="transition-delay:120ms">
+            undetectable, lightweight, and fully customizable.
+            external precision built for 1.7.10 &amp; 1.8.9 — lunar, badlion, oneclient, cheatbreaker &amp; vanilla.
+            the way minecraft pvp used to be.
+          </p>
+          <div class="hero-links" data-reveal style="transition-delay:200ms">
+            <button class="tw-arrow-link" data-route="modules" type="button">
+              <span>view modules</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button class="tw-arrow-link" data-route="changelog" type="button">
+              <span>view changelog</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="feat-grid">
+          <div class="feat-item" data-reveal style="transition-delay:110ms">
+            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+            </svg>
+            <div class="feat-title">always up to date</div>
+            <p class="feat-desc">download the lightweight atua loader once — every client and loader update syncs automatically in the background.</p>
+          </div>
+
+          <div class="feat-item" data-reveal style="transition-delay:170ms">
+            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/>
+              <path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>
+            </svg>
+            <div class="feat-title">user friendly</div>
+            <p class="feat-desc">clean external desktop gui with live profiles, custom keybinds, and 1:1 3d previews for cape, kill effects &amp; aura.</p>
+          </div>
+
+          <div class="feat-item" data-reveal style="transition-delay:230ms">
+            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+              <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+              <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+              <path d="m2 2 20 20"/>
+            </svg>
+            <div class="feat-title">one step ahead</div>
+            <p class="feat-desc">humanized aiming, gcd-quantized rotations, and native multi-client support across lunar, badlion, oneclient &amp; cheatbreaker.</p>
+          </div>
+
+          <div class="feat-item" data-reveal style="transition-delay:290ms">
+            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <div class="feat-title">like a family</div>
+            <p class="feat-desc">we actually listen to our users — you tell us what you want on discord, we build it. it's your client as much as ours.</p>
+          </div>
         </div>
       </div>
 
-      <div class="meta-line">
-        <span class="meta-chip">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3V5.5zm0 13 7.5 1.1v-7.1H3v6zm8.6 1.2L21 21v-8.5h-9.4v7.2zm0-15.4v7.2H21V3l-9.4 1.3z"/></svg>
-          Windows 10 / 11
-        </span>
-        <span class="meta-dot">·</span>
-        <span class="meta-chip">Auto-Updating Launcher</span>
-        <span class="meta-dot">·</span>
-        <span class="meta-chip">Lunar · Badlion · OneClient · CheatBreaker · Vanilla (1.7 / 1.8)</span>
+      <div class="hero-closer" data-reveal style="transition-delay:340ms">
+        <div class="hero-closer-line">
+          <span>stop missing out.</span>
+          <a class="cta-pill dl-exe-link" href="./downloads/ATUA.exe" download><span>get atua</span></a>
+          <span>now.</span>
+        </div>
       </div>
     </section>
+  </main>
 
-    <!-- COLLAPSIBLE 1:1 INTERACTIVE PREVIEW -->
-    <section class="section" id="preview">
-      <div class="preview-dock rv-l" id="previewDock">
-        <button class="preview-bar" id="previewToggleBtn" type="button" aria-expanded="false">
-          <div class="preview-bar-left">
-            <div class="preview-badge-icon" aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="15" rx="3"/><path d="M8 21h8"/><path d="M12 19v2"/><path d="m9.5 11.5 2 2 4-4"/></svg>
-            </div>
-            <div>
-              <div class="preview-bar-title">
-                <span>Interactive GUI Preview</span>
-                <span class="preview-live-tag">1:1 Live Menu</span>
-              </div>
-              <div class="preview-bar-sub">Collapsed by default — open to click through all 53 modules, Cape, Kill Effects, Aura &amp; themes.</div>
-            </div>
+  <!-- ============================================================
+       VIEW 2: MODULES (1:1 Interactive ATUA Client GUI Showcase)
+       ============================================================ -->
+  <section class="tw-view" id="view-modules">
+    <div class="sub-wrap">
+      <button class="back-link" data-route="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>back to home</span>
+      </button>
+
+      <div class="modules-layout">
+        <div class="modules-intro" data-reveal>
+          <h1><span class="tw-pill">modules</span></h1>
+          <p>
+            explore the real external atua interface right in your browser.
+            click any module to test every slider, toggle, keybind, and accent color live.
+          </p>
+          <div class="client-pills">
+            <span class="client-pill"><b>lunar</b> 1.7 / 1.8</span>
+            <span class="client-pill"><b>badlion</b> 1.8.9</span>
+            <span class="client-pill"><b>oneclient</b> fabric</span>
+            <span class="client-pill"><b>cheatbreaker</b> 1.7 / 1.8</span>
+            <span class="client-pill"><b>vanilla</b> 1.7 / 1.8</span>
           </div>
-          <span class="preview-toggle-pill">
-            <span id="previewToggleLabel">Open Preview</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </button>
+          <a class="tw-btn-primary dl-exe-link" href="./downloads/ATUA.exe" download>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>download atua</span>
+          </a>
+        </div>
 
-        <div class="preview-collapse">
-          <div class="preview-collapse-inner">
-            <div class="preview-stage-pad">
-              <div class="preview-hint-row">
-                <span>Click <strong>any module</strong> or <strong>cosmetic</strong> to open every real option · bind keys · adjust sliders · change accent color live.</span>
-                <span>Esc closes open module panel</span>
-              </div>
-
-              <div class="gui-stage-outer" id="guiStageOuter">
+        <div class="modules-stage-wrap" data-reveal style="transition-delay:90ms">
                 <div class="gui-shell" id="guiShell">
                   <div class="gui-titlebar">
                     <div class="gui-win-btns">
@@ -1634,147 +1546,194 @@
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- WORKS WITH (CUSTOM CLIENT EMBLEMS + SIDEWAYS SLIDE-IN) -->
-    <section class="section" id="clients">
-      <h2 class="big rv-l">Works with</h2>
-      <ul class="rows">
-        <li class="rv-l" style="--i:0">
-          <div class="client-left">
-            <span class="client-ico" aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
-            </span>
-            <span class="client-name">Lunar Client</span>
-          </div>
-          <em>1.7 · 1.8</em>
-        </li>
-        <li class="rv-r" style="--i:1">
-          <div class="client-left">
-            <span class="client-ico" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5Z"/>
-                <path d="M3.5 7 12 11.5 20.5 7"/>
-                <path d="M12 11.5V21.5"/>
-                <path d="M3.5 10.5 7 12l2.5-1.2 2.5 2 2.5-1.6 2.5 1 3.5-1.7" stroke-opacity="0.7"/>
-              </svg>
-            </span>
-            <span class="client-name">Vanilla</span>
-          </div>
-          <em>1.7 · 1.8</em>
-        </li>
-        <li class="rv-l" style="--i:2">
-          <div class="client-left">
-            <span class="client-ico" aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2.5 20 6v6c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V6l8-3.5Z"/>
-                <path d="M13 7.5 9.5 12h3.5l-1.5 4.5L15 11.5h-3.2L13 7.5Z" fill="currentColor" stroke="none"/>
-              </svg>
-            </span>
-            <span class="client-name">CheatBreaker</span>
-          </div>
-          <em>1.7 · 1.8</em>
-        </li>
-        <li class="rv-r" style="--i:3">
-          <div class="client-left">
-            <span class="client-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 8 22 9 17 14 18.5 21 12 17.5 5.5 21 7 14 2 9 9 8 12 2"/></svg>
-            </span>
-            <span class="client-name">Badlion Client</span>
-          </div>
-          <em>1.8.9</em>
-        </li>
-        <li class="rv-l" style="--i:4">
-          <div class="client-left">
-            <span class="client-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10" stroke-linecap="round"/><path d="M9.8 9.2 12 7" stroke-linecap="round"/></svg>
-            </span>
-            <span class="client-name">OneClient</span>
-          </div>
-          <em>1.8.9 Fabric</em>
-        </li>
-      </ul>
-    </section>
+  <!-- ============================================================
+       VIEW 3: CHANGELOG
+       ============================================================ -->
+  <section class="tw-view" id="view-changelog">
+    <div class="sub-wrap">
+      <button class="back-link" data-route="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>back to home</span>
+      </button>
 
-    <!-- HOW IT WORKS (LATERAL SLIDE-IN + ANIMATED TIMELINE) -->
-    <section class="section" id="how-it-works">
-      <h2 class="big rv-l">How it works</h2>
-      <div class="tl-wrap">
-        <div class="tl-line"><b id="tlFill"></b></div>
-        <div class="stp rv-l" style="--i:0">
-          <span class="stp-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          </span>
-          <div>
-            <h3>One launcher, always current</h3>
-            <p>Download <code>ATUA.exe</code> once — no installer required. It automatically pulls the latest build and bridge whenever you launch.</p>
+      <h1 class="hero-h1" data-reveal><span class="tw-pill">changelog</span></h1>
+
+      <div class="cl-list">
+        <article class="cl-card" data-reveal style="transition-delay:70ms">
+          <div class="cl-head">
+            <span class="cl-date">latest update</span>
+            <span class="cl-ver" id="clVersion">v1.0.12</span>
+            <span class="cl-badge-new">new</span>
           </div>
+          <ul class="cl-ul">
+            <li>automatic self-updating loader — download ATUA.exe once and receive all future loader &amp; client updates automatically</li>
+            <li>eliminated multiplayer lobby lag with per-entity render-frame caching and precomputed eye-space chams</li>
+            <li>fixed Bow Aimbot target detection across Badlion, OneClient, CheatBreaker &amp; Lunar</li>
+            <li>improved AutoArmor shift-click reliability, cursor-item protection &amp; InvCleaner coordination</li>
+            <li>expanded CheatBreaker 1.7.10 &amp; 1.8.9 runtime mappings with clean in-game screen detection</li>
+            <li>redesigned side-by-side 3D cosmetics studio for Cape, Kill Effects &amp; Aura with 1:1 in-game parity</li>
+            <li>strict per-PID auto-close &amp; clean ATUA Injected in-game toast matching the desktop GUI</li>
+          </ul>
+        </article>
+
+        <article class="cl-card" data-reveal style="transition-delay:140ms">
+          <div class="cl-head">
+            <span class="cl-date">multi-client expansion</span>
+            <span class="cl-ver">v1.0.11</span>
+          </div>
+          <ul class="cl-ul">
+            <li>added full OneClient 1.8.9 Fabric (Ornithe) &amp; Badlion 1.8.9 Notch mapping tables</li>
+            <li>dynamic Minecraft keybind auto-detection directly from options.txt &amp; live GameSettings</li>
+            <li>clicker auto-pause when eating, drinking potions, or drawing a bow</li>
+            <li>single-window seamless loader-to-client injection handoff with multi-instance picker</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       VIEW 4: FAQ
+       ============================================================ -->
+  <section class="tw-view" id="view-faq">
+    <div class="sub-wrap">
+      <button class="back-link" data-route="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>back to home</span>
+      </button>
+
+      <div class="faq-head" data-reveal>
+        <h1>frequent <span class="tw-pill">questions</span></h1>
+        <p>still need help? join our <a class="discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord server</a> and ask anytime.</p>
+      </div>
+
+      <div class="faq-list" data-reveal style="transition-delay:80ms">
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span>which minecraft clients and versions are supported?</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><p>atua supports lunar client (1.7.10 &amp; 1.8.9), badlion client (1.8.9), oneclient fabric (1.8.9), cheatbreaker (1.7.10 &amp; 1.8.9), and vanilla minecraft 1.7.10 / 1.8.9 on windows 10 &amp; 11 (64-bit).</p></div></div>
         </div>
-        <div class="stp rv-r" style="--i:1">
-          <span class="stp-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </span>
-          <div>
-            <h3>Detect &amp; inject in one click</h3>
-            <p>Start Lunar, Badlion, OneClient, CheatBreaker or Vanilla (1.7 / 1.8). ATUA lists each running instance with its Minecraft skin head and account — hit <strong>Inject</strong> and it attaches seamlessly.</p>
-          </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span>do i need to re-download the loader after every update?</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><p>no. atua.exe automatically checks for both loader and client updates on startup, verifies sha-256 integrity, and updates seamlessly in the background.</p></div></div>
         </div>
-        <div class="stp rv-l" style="--i:2">
-          <span class="stp-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/></svg>
-          </span>
-          <div>
-            <h3>Configure everything live</h3>
-            <p>Every toggle, slider, hotkey, cosmetic and accent color applies immediately in game with zero restarts.</p>
-          </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span>how do i inject atua into minecraft?</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><p>launch your minecraft client first, then open atua.exe. it automatically detects running javaw.exe instances, lets you select one if multiple are open, and injects in a single click.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span>does atua work with custom minecraft keybinds?</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><p>yes. atua automatically reads your live attack, use, sneak, and drop bindings from minecraft so swapped mouse buttons and custom sneak keys work out of the box.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span>can i save multiple configs for different servers?</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner"><p>yes. open the settings tab to create, switch, duplicate, or delete unlimited named profiles at any time without restarting minecraft.</p></div></div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- MODULES DIRECTORY -->
-    <section class="section" id="modules">
-      <h2 class="big rv-l">Modules</h2>
-      <div class="mods rv-r">
-        <div class="mcats" id="docCatPills"></div>
-        <div class="mlist" id="docGrid"></div>
-      </div>
-    </section>
-
-    <footer class="rv-l">
-      <div class="foot-brand">
-        <span class="brand-logo" style="width:26px;height:26px;border-radius:7px" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2.5L21 19.5H16.3L12 11.2L7.7 19.5H3L12 2.5Z" fill="currentColor"/>
-            <path d="M9.6 17.2H14.4L12 12.6L9.6 17.2Z" fill="#09090b"/>
-          </svg>
-        </span>
-        <span>ATUA · Lunar · Vanilla · CheatBreaker 1.7 / 1.8</span>
-      </div>
-      <div class="foot-links">
-        <a class="nav-btn discord discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          <span>Discord</span>
-        </a>
-        <a class="nav-btn" href="https://github.com/atuaproject/atua" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.649.5.5 5.649.5 12c0 5.084 3.292 9.397 7.865 10.919.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.963-3.199.695-3.874-1.542-3.874-1.542-.523-1.329-1.277-1.682-1.277-1.682-1.044-.714.079-.7.079-.7 1.154.081 1.762 1.185 1.762 1.185 1.026 1.758 2.692 1.25 3.348.956.104-.743.402-1.25.731-1.538-2.554-.291-5.239-1.277-5.239-5.684 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.46.112-3.044 0 0 .966-.309 3.163 1.179a11.02 11.02 0 0 1 2.88-.387c.977.005 1.962.132 2.881.387 2.195-1.488 3.16-1.179 3.16-1.179.627 1.584.233 2.754.114 3.044.738.805 1.184 1.832 1.184 3.088 0 4.418-2.69 5.39-5.252 5.675.413.356.781 1.058.781 2.132 0 1.54-.014 2.782-.014 3.16 0 .308.207.667.791.554C20.213 21.392 23.5 17.082 23.5 12 23.5 5.649 18.351.5 12 .5z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a class="nav-btn primary dl-exe-link" href="./downloads/ATUA.exe" download="ATUA.exe">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span>Download</span>
-        </a>
-      </div>
-    </footer>
-  </main>
+  <!-- CORNER UTILITY ICONS (bottom-right, 1:1 timewarp motif) -->
+  <aside class="corner-links" aria-label="Utility links">
+    <button class="corner-btn" data-route="faq" type="button" title="FAQ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+        <path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+      </svg>
+    </button>
+    <a class="corner-btn discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener" title="Discord Support">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <path d="M12 17h.01"/>
+      </svg>
+    </a>
+  </aside>
 
   <script>
     // ============================================================
-    // 1:1 REAL ATUA WPF SVG ICONS (Extracted directly from ATUA/assets/icons/*.svg)
+    // SPA ROUTER + STAGGERED ENTRANCE REVEAL (1:1 timewarp feel)
+    // ============================================================
+    const routes = ['home', 'modules', 'changelog', 'faq'];
+    const drawer = document.getElementById('twMobileDrawer');
+
+    function revealView(viewEl) {
+      const items = viewEl.querySelectorAll('[data-reveal]');
+      items.forEach(el => el.classList.remove('revealed'));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          items.forEach(el => el.classList.add('revealed'));
+        });
+      });
+    }
+
+    function navigate(route, pushHash = true) {
+      if (!routes.includes(route)) route = 'home';
+      document.querySelectorAll('.tw-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + route));
+      document.querySelectorAll('[data-route]').forEach(btn => {
+        if (btn.classList.contains('tw-nav-link')) {
+          btn.classList.toggle('active', btn.dataset.route === route);
+        }
+      });
+      if (drawer) drawer.classList.remove('open');
+      if (pushHash) {
+        const targetHash = route === 'home' ? '#' : '#' + route;
+        if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const activeView = document.getElementById('view-' + route);
+      if (activeView) revealView(activeView);
+      if (route === 'modules') {
+        requestAnimationFrame(() => {
+          if (typeof fitGuiShell === 'function') fitGuiShell();
+          if (typeof syncNavPill === 'function') syncNavPill();
+        });
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const trigger = e.target.closest('[data-route]');
+      if (!trigger) return;
+      e.preventDefault();
+      navigate(trigger.dataset.route);
+    });
+
+    document.getElementById('twBurger').addEventListener('click', () => {
+      drawer.classList.toggle('open');
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+
+    // ============================================================
+    // 1:1 INTERACTIVE ATUA GUI PREVIEW (/modules)
+    // ============================================================
     // ============================================================
     const ICONS = {"mouse-left":"<path d=\"M12 7.318V10\" /> <path d=\"M5 10v5a7 7 0 0 0 14 0V9c0-3.527-2.608-6.515-6-7\" /> <circle cx=\"7\" cy=\"4\" r=\"2\" />","mouse-right":"<path d=\"M12 7.318V10\" /> <path d=\"M19 10v5a7 7 0 0 1-14 0V9c0-3.527 2.608-6.515 6-7\" /> <circle cx=\"17\" cy=\"4\" r=\"2\" />","reach-arrow":"<path d=\"M2 5v14\" /> <path d=\"M22 5v14\" /> <path d=\"M6 12h12\" /> <polyline points=\"9 9 6 12 9 15\" /> <polyline points=\"15 9 18 12 15 15\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","rewind-clock":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />","wifi-lag":"<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />","anchor":"<path d=\"M12 22V8\" /> <path d=\"M5 12H2a10 10 0 0 0 20 0h-3\" /> <circle cx=\"12\" cy=\"5\" r=\"3\" />","bow-arrow":"<path d=\"M15 3h6v6\" /> <path d=\"M21 3 3 21\" /> <path d=\"M5 5a14 14 0 0 1 14 14\" /> <line x1=\"5\" y1=\"5\" x2=\"19\" y2=\"19\" />","shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","swords":"<polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\" /> <line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\" /> <line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\" /> <line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\" /> <polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\" /> <line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\" /> <line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\" /> <line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\" />","fishing-rod":"<path d=\"M4 11h1\" /> <path d=\"M8 15a2 2 0 0 1-4 0V3a1 1 0 0 1 1-1h.5C14 2 20 9 20 18v4\" /> <circle cx=\"18\" cy=\"18\" r=\"2\" />","hit-select":"<circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","flask-potion":"<path d=\"M10 2v6.292a7 7 0 1 0 4 0V2\" /> <path d=\"M5 15h14\" /> <path d=\"M8.5 2h7\" />","heart-plus":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"15\" /> <line x1=\"9\" y1=\"12\" x2=\"15\" y2=\"12\" />","package-plus":"<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />","bridge-blocks":"<rect x=\"2\" y=\"14\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"9\" y=\"9\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"15\" y=\"4\" width=\"7\" height=\"6\" rx=\"1.5\" />","key-w":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 16V8\" /> <polyline points=\"8.5 11.5 12 8 15.5 11.5\" />","key-s":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 8v8\" /> <polyline points=\"8.5 12.5 12 16 15.5 12.5\" />","move-horizontal":"<path d=\"m18 8 4 4-4 4\" /> <path d=\"M2 12h20\" /> <path d=\"m6 8-4 4 4 4\" />","arrow-big-up":"<path d=\"M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z\" />","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />","chevrons-up":"<polyline points=\"17 11 12 6 7 11\" /> <polyline points=\"17 18 12 13 7 18\" />","backpack":"<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\" /> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\" /> <path d=\"M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5\" /> <path d=\"M8 10h8\" />","octagon-stop":"<polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\" /> <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" /> <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" /> <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />","box-place":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","pickaxe":"<path d=\"M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912\" /> <path d=\"M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393\" /> <path d=\"M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z\" /> <path d=\"M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319\" />","wrench-tool":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/> <circle cx=\"7.5\" cy=\"7.5\" r=\"0.5\" fill=\"currentColor\"/>","tracer-lines":"<circle cx=\"12\" cy=\"19\" r=\"2\" /> <circle cx=\"5\" cy=\"6\" r=\"2\" /> <circle cx=\"19\" cy=\"6\" r=\"2\" /> <line x1=\"11\" y1=\"17.2\" x2=\"6\" y2=\"7.8\" /> <line x1=\"13\" y1=\"17.2\" x2=\"18\" y2=\"7.8\" /> <line x1=\"12\" y1=\"17\" x2=\"12\" y2=\"4\" />","box-esp":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\"1.5\" /> <line x1=\"7\" y1=\"12\" x2=\"17\" y2=\"12\" />","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /> <path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /> <path d=\"M2 9h20\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","route":"<circle cx=\"6\" cy=\"19\" r=\"3\" /> <path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\" /> <circle cx=\"18\" cy=\"5\" r=\"3\" />","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\" /> <path d=\"M4 6h.01\" /> <path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\" /> <path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\" /> <path d=\"M12 18h.01\" /> <path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"m13.41 10.59 5.66-5.66\" />","user-mask":"<path d=\"M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z\" /> <path d=\"M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z\" /> <path d=\"M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z\" />","bot-off":"<path d=\"M13.67 8H18a2 2 0 0 1 2 2v4.33\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M22 22 2 2\" /> <path d=\"M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 1.414-.586\" /> <path d=\"M9 13v2\" /> <path d=\"M9.67 4H12v2.33\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />","wifi":"<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />","ghost":"<path d=\"M9 10h.01\" /> <path d=\"M15 10h.01\" /> <path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/> <path d=\"M20 3v4\"/> <path d=\"M22 5h-4\"/> <path d=\"M4 17v2\"/> <path d=\"M5 18H3\"/>","cog":"<path d=\"M11 10.27 7 3.34\" /> <path d=\"m11 13.73-4 6.93\" /> <path d=\"M12 22v-2\" /> <path d=\"M12 2v2\" /> <path d=\"M14 12h8\" /> <path d=\"m17 20.66-1-1.73\" /> <path d=\"m17 3.34-1 1.73\" /> <path d=\"M2 12h2\" /> <path d=\"m20.66 17-1.73-1\" /> <path d=\"m20.66 7-1.73 1\" /> <path d=\"m3.34 17 1.73-1\" /> <path d=\"m3.34 7 1.73 1\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"8\" />"};
 
@@ -2393,10 +2352,6 @@
     const guiSearchInput = document.getElementById('guiSearchInput');
     const guiSearchClear = document.getElementById('guiSearchClear');
     const guiToast = document.getElementById('guiToast');
-    const previewDock = document.getElementById('previewDock');
-    const previewToggleBtn = document.getElementById('previewToggleBtn');
-    const previewToggleLabel = document.getElementById('previewToggleLabel');
-    const guiStageOuter = document.getElementById('guiStageOuter');
     const guiShell = document.getElementById('guiShell');
 
     function showToast(msg) {
@@ -2424,29 +2379,15 @@
     }
 
     function fitGuiShell() {
-      const avail = guiStageOuter.clientWidth;
+      const avail = guiShell && guiShell.parentElement ? guiShell.parentElement.clientWidth : 0;
       if (avail > 0 && avail < 880) {
         const scale = Math.max(0.36, avail / 880);
         guiShell.style.zoom = scale;
-      } else {
+      } else if (guiShell) {
         guiShell.style.zoom = 1;
       }
       requestAnimationFrame(syncNavPill);
     }
-
-    function setPreviewOpen(open) {
-      previewDock.classList.toggle('open', open);
-      previewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      previewToggleLabel.textContent = open ? 'Hide Preview' : 'Open Preview';
-      if (open) {
-        setTimeout(() => { fitGuiShell(); syncNavPill(); }, 60);
-        setTimeout(() => { fitGuiShell(); syncNavPill(); }, 340);
-      }
-    }
-
-    previewToggleBtn.addEventListener('click', () => {
-      setPreviewOpen(!previewDock.classList.contains('open'));
-    });
 
     function closeDetail() {
       listeningBind = null;
@@ -2866,58 +2807,10 @@
 
     // ============================================================
     // BOTTOM MODULES DIRECTORY (CLICK OPENS COLLAPSED PREVIEW DIRECTLY TO THAT MODULE!)
-    // ============================================================
-    const DOC_CATS = ['combat','movement','world','visuals','utility','cosmetics'];
-    let activeDocCat = 'combat';
 
-    function listForCat(cat) {
-      return cat === 'cosmetics' ? COSMETICS : MODULES.filter(m => m.cat === cat);
-    }
+    if (typeof renderGuiStage === 'function') renderGuiStage();
 
-    function renderDocDirectory() {
-      const pillsEl = document.getElementById('docCatPills');
-      const gridEl = document.getElementById('docGrid');
-      pillsEl.innerHTML = DOC_CATS.map(c =>
-        '<button class="' + (c === activeDocCat ? 'on' : '') + '" data-c="' + c + '" type="button"><span>' + c + '</span><i>' + listForCat(c).length + '</i></button>'
-      ).join('');
-
-      gridEl.innerHTML = listForCat(activeDocCat).map((m, i) => {
-        const ico = activeDocCat === 'cosmetics'
-          ? '<img src="' + m.img + '" alt="" loading="lazy">'
-          : iconSvg(m.icon);
-        return '<div class="mrow" style="--i:' + i + '" data-jump-cat="' + activeDocCat + '" data-jump-id="' + m.id + '">' +
-          '<span class="mrow-ico">' + ico + '</span>' +
-          '<b>' + m.name + '</b>' +
-          '<span>' + (m.desc || '').split(/\.\s/)[0].replace(/\.$/, '') + '</span>' +
-          '<span class="mrow-open">Inspect →</span>' +
-        '</div>';
-      }).join('');
-
-      gridEl.querySelectorAll('.mrow').forEach(row => {
-        row.addEventListener('click', () => {
-          const cat = row.dataset.jumpCat, id = row.dataset.jumpId;
-          setPreviewOpen(true);
-          const navBtn = guiNavTrack.querySelector('.gui-nav-btn[data-tab="' + cat + '"]');
-          if (navBtn) navBtn.click();
-          if (cat === 'cosmetics') openCosmeticDetail(id);
-          else openModuleDetail(id);
-          document.getElementById('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    }
-
-    document.getElementById('docCatPills').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      activeDocCat = b.dataset.c;
-      renderDocDirectory();
-    });
-
-    // Initial render (preview stays collapsed until clicked!)
-    renderGuiStage();
-    renderDocDirectory();
-
-    // Live manifest.json sync for links
+    // Live manifest.json sync for loader download, Discord URL & version
     fetch('./manifest.json', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(m => {
@@ -2929,41 +2822,20 @@
         if (m.discordUrl) {
           document.querySelectorAll('.discord-link').forEach(a => a.href = m.discordUrl);
         }
+        if (m.version) {
+          const clV = document.getElementById('clVersion');
+          if (clV) clV.textContent = 'v' + m.version;
+        }
       })
       .catch(() => {});
 
-    // Smooth scroll progress + sideways IntersectionObserver + timeline fill
-    (function() {
-      const prog = document.getElementById('prog');
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in');
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-
-      document.querySelectorAll('.rv-l, .rv-r').forEach(el => io.observe(el));
-
-      const steps = Array.from(document.querySelectorAll('.stp'));
-      const fill = document.getElementById('tlFill');
-      const wrap = document.querySelector('.tl-wrap');
-
-      function onScroll() {
-        const h = document.documentElement;
-        const max = h.scrollHeight - window.innerHeight || 1;
-        prog.style.transform = 'scaleX(' + Math.min(1, Math.max(0, h.scrollTop / max)) + ')';
-        if (wrap && fill) {
-          const r = wrap.getBoundingClientRect();
-          const t = Math.min(1, Math.max(0, (window.innerHeight * 0.62 - r.top) / r.height));
-          fill.style.height = (t * 100) + '%';
-          steps.forEach(s => s.classList.toggle('on', s.getBoundingClientRect().top < window.innerHeight * 0.68));
-        }
-      }
-      window.addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
-      onScroll();
-    })();
+    // Boot initial route from hash
+    const initRoute = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
+    navigate(routes.includes(initRoute) ? initRoute : 'home', false);
+    window.addEventListener('hashchange', () => {
+      const r = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
+      navigate(routes.includes(r) ? r : 'home', false);
+    });
   </script>
 </body>
 </html>
