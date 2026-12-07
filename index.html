@@ -1,620 +1,709 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>atua — external minecraft client</title>
+  <title>ATUA — External Precision for Minecraft 1.7 &amp; 1.8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root, [data-theme="dark"] {
-      --bg-primary: #000000;
-      --bg-surface: #0c0c0c;
-      --bg-popup: #0a0a0a;
-      --bg-elevated: #121212;
-      --bg-hover: #181818;
-      --border-subtle: #262626;
-      --border-strong: #383838;
-      --text-primary: #ffffff;
-      --text-muted: #8f8a88;
-      --text-dim: #5e5957;
+    :root {
+      --bg: #070709;
+      --bg-elev: #0e0e12;
+      --card: #111116;
+      --card-2: #17171e;
+      --card-hover: #1e1e26;
+      --surface: #0f0f13;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --border-gold: rgba(255, 208, 86, 0.34);
+      --text: #f3f3f6;
+      --sub: #9d9da8;
+      --muted: #686874;
       --accent: #ffd056;
-      --accent-glow: #ffe28a;
-      --accent-dim: #9e7c24;
-      --accent-ink: #1e1e1e;
+      --accent-2: #ffe599;
+      --accent-soft: rgba(255, 208, 86, 0.13);
+      --accent-ink: #141416;
       --gui-accent: #ffd056;
       --gui-accent-soft: rgba(255, 208, 86, 0.15);
-      /* Compatibility vars for embedded 1:1 ATUA GUI preview */
-      --bg: #000000;
-      --surface: #111114;
-      --card: #161616;
-      --card-2: #1c1c1c;
-      --card-hover: #222222;
-      --border: #262626;
-      --text: #ebebeb;
-      --sub: #9b9b9b;
-      --muted: #696969;
-      --accent-soft: rgba(255, 208, 86, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      font-size: 112.5%;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      scroll-behavior: smooth;
-      overflow-x: clip;
-    }
+    html { scroll-behavior: smooth; overflow-x: clip; background: var(--bg); }
     body {
-      min-height: 100vh;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      line-height: 1.5;
+      line-height: 1.55;
       overflow-x: clip;
       position: relative;
     }
 
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-
-    /* ============================================================
-       SUBTLE PIXELATED WATERMARK SILHOUETTES (1:1 timewarp motif)
-       ============================================================ */
-    .tw-wm {
+    /* Architectural subtle grid + warm brushed-gold top aura */
+    .bg-grid {
       position: fixed;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.13;
-      color: #242424;
-      user-select: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 30%, transparent 100%);
     }
-    .tw-wm-tr {
-      top: -90px;
-      right: -70px;
-      width: 540px;
-      height: 540px;
-      transform: rotate(7deg);
-    }
-    .tw-wm-bl {
-      bottom: -110px;
-      left: -80px;
-      width: 560px;
-      height: 560px;
-      transform: rotate(-8deg);
-    }
-
-    /* Bottom ambient gold radial glow (1:1 .hero-closer-glow in gold) */
-    .hero-closer-glow {
+    .bg-aura {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 58vh;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;
+      height: 520px;
       pointer-events: none;
       z-index: 0;
-      background: radial-gradient(
-        ellipse 55% 55% at 50% 100%,
-        rgba(255, 208, 86, 0.15) 0%,
-        rgba(255, 208, 86, 0.055) 40%,
-        transparent 70%
-      );
-      filter: blur(40px);
+      background:
+        radial-gradient(ellipse 48% 58% at 28% 35%, rgba(255, 208, 86, 0.13), transparent 70%),
+        radial-gradient(ellipse 42% 52% at 75% 42%, rgba(255, 184, 48, 0.08), transparent 72%);
+      filter: blur(36px);
     }
 
-    /* ============================================================
-       FIXED TOP NAVBAR (1:1 h-16, blur, gold 50% hairline)
-       ============================================================ */
-    .tw-nav {
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 64px;
-      z-index: 1000;
-      background: rgba(0, 0, 0, 0.60);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border-bottom: 1px solid rgba(255, 208, 86, 0.48);
-    }
-    .tw-nav-inner {
-      max-width: 1400px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 2rem;
-      display: flex;
-      align-items: center;
-      gap: 2rem;
-    }
-    .tw-nav-left, .tw-nav-right {
-      display: flex;
-      align-items: center;
-      gap: 2rem;
-    }
-    .tw-nav-right { margin-left: auto; }
-    .tw-nav-link {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.42rem;
-      font-size: 1.02rem;
-      font-weight: 500;
-      color: #c8c4c2;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      transition: color 0.2s ease, opacity 0.2s ease;
-      letter-spacing: -0.01em;
-    }
-    .tw-nav-link:hover, .tw-nav-link.active { color: #ffffff; }
-    .tw-nav-link.accent { color: var(--accent); font-weight: 500; }
-    .tw-nav-link.accent:hover { color: var(--accent-glow); }
-    .tw-new-tag {
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--accent-glow);
-      letter-spacing: 0.01em;
-    }
-
-    .tw-burger {
-      display: none;
-      margin-left: auto;
-      background: transparent;
-      border: 0;
-      color: #ffffff;
-      cursor: pointer;
-      padding: 6px;
-    }
-    .tw-mobile-drawer {
-      display: none;
-      position: fixed;
-      top: 64px;
-      left: 0;
-      right: 0;
-      z-index: 999;
-      background: rgba(6, 6, 6, 0.96);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 208, 86, 0.35);
-      padding: 1.1rem 1.6rem 1.4rem;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-    .tw-mobile-drawer.open { display: flex; }
-
-    /* ============================================================
-       SPA VIEW CONTAINER
-       ============================================================ */
-    .tw-view {
-      display: none;
+    .container {
       position: relative;
       z-index: 1;
-      min-height: 100vh;
-      padding-top: 64px;
-    }
-    .tw-view.active { display: flex; flex-direction: column; }
-
-    /* Staggered reveal animation (1:1 [data-hero]) */
-    [data-reveal] {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    [data-reveal].revealed {
-      opacity: 1;
-      transform: translateY(0);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
     }
 
     /* ============================================================
-       HOME VIEW (1:1 FULL-VIEWPORT HERO + 2x2 FEATURES + CLOSER)
+       FLOATING GLASS PILL NAVBAR
        ============================================================ */
-    .home-section {
-      flex: 1;
-      width: 100%;
-      max-width: 1400px;
+    .nav-shell {
+      position: fixed;
+      top: 16px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 20px;
+      pointer-events: none;
+    }
+    .nav-pill {
+      pointer-events: auto;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 4.2rem 2rem 3.2rem;
+      height: 58px;
+      padding: 0 10px 0 16px;
+      border-radius: 16px;
+      background: rgba(13, 13, 18, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.52);
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    .home-grid {
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-crest {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, rgba(255, 208, 86, 0.22), rgba(255, 208, 86, 0.04));
+      border: 1px solid rgba(255, 208, 86, 0.42);
       display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      gap: 5rem;
-      align-items: start;
-      margin-top: 1.5rem;
+      place-items: center;
+      color: var(--accent);
     }
-    .hero-h1 {
-      font-size: clamp(2.45rem, 4.4vw, 3.65rem);
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--sub);
+      padding: 7px 12px;
+      border-radius: 10px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 11px;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .nav-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .nav-dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 13px;
       font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-    }
-    .tw-pill {
-      display: inline-block;
-      background: var(--accent);
       color: var(--accent-ink);
-      border-radius: 9999px;
-      padding: 0.04em 0.30em 0.08em;
-      margin: 0 0.08em;
-      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.14);
-      line-height: 1.06;
-      vertical-align: baseline;
+      background: linear-gradient(180deg, #ffe07d 0%, #ffd056 100%);
+      padding: 8px 15px;
+      border-radius: 11px;
+      box-shadow: 0 4px 18px rgba(255, 208, 86, 0.24);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
     }
-    .hero-lead {
-      margin-top: 1.65rem;
-      max-width: 28rem;
-      font-size: 1.05rem;
-      font-weight: 400;
-      line-height: 1.62;
-      background: linear-gradient(180deg, #4b4948 0%, #ffffff 48%, #474544 100%);
+    .nav-dl-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 26px rgba(255, 208, 86, 0.34);
+    }
+
+    /* ============================================================
+       HERO SECTION — ASYMMETRIC SPLIT WITH LIVE INTERACTIVE CARD
+       ============================================================ */
+    .hero {
+      padding: 136px 0 82px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 54px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 208, 86, 0.08);
+      border: 1px solid rgba(255, 208, 86, 0.25);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+      letter-spacing: 0.02em;
+      margin-bottom: 22px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.84); }
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(40px, 5.4vw, 66px);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+    }
+    .gold-grad {
+      background: linear-gradient(120deg, #fff1ba 0%, #ffd056 48%, #e4a922 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
-    .hero-links {
-      margin-top: 2rem;
+    .hero-sub {
+      font-size: 16px;
+      color: var(--sub);
+      max-width: 500px;
+      line-height: 1.65;
+      margin-bottom: 30px;
+    }
+    .hero-cta-row {
       display: flex;
       align-items: center;
-      gap: 1.75rem;
+      gap: 12px;
       flex-wrap: wrap;
+      margin-bottom: 34px;
     }
-    .tw-arrow-link {
+    .btn-gold {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 0.96rem;
+      gap: 9px;
+      text-decoration: none;
+      background: linear-gradient(180deg, #ffe07d 0%, #ffd056 100%);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 13px 24px;
+      border-radius: 13px;
+      box-shadow: 0 10px 30px rgba(255, 208, 86, 0.24);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, filter 0.2s;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 36px rgba(255, 208, 86, 0.36);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
       font-weight: 500;
-      color: #d4d0ce;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      transition: color 0.2s ease;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 13px;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
     }
-    .tw-arrow-link svg {
-      width: 16px;
-      height: 16px;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
     }
-    .tw-arrow-link:hover { color: #ffffff; }
-    .tw-arrow-link:hover svg { transform: translateX(6px); }
 
-    /* Right column: 2x2 borderless icon + copy feature blocks */
-    .feat-grid {
+    .hero-metrics {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 2.8rem;
-      row-gap: 3rem;
-      padding-top: 0.35rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 470px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
     }
-    .feat-item {
+    .metric-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .metric-val span { color: var(--accent); }
+    .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Hero right: Floating interactive ATUA Runtime Deck */
+    .deck-frame {
+      position: relative;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(25, 25, 34, 0.85) 0%, rgba(12, 12, 17, 0.96) 100%);
+      border: 1px solid rgba(255, 208, 86, 0.22);
+      padding: 20px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(255, 208, 86, 0.07);
+      overflow: hidden;
+    }
+    .deck-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 208, 86, 0.65), transparent);
+    }
+    .deck-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .deck-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .deck-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(255, 208, 86, 0.12);
+      border: 1px solid rgba(255, 208, 86, 0.30);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .deck-clients {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .deck-client-chip {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sub);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .deck-client-chip.active, .deck-client-chip:hover {
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .deck-rows {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .feat-ico {
-      width: 26px;
-      height: 26px;
-      color: var(--accent);
-      margin-bottom: 0.85rem;
-      opacity: 0.92;
-    }
-    .feat-title {
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: #d8d4d2;
-      letter-spacing: -0.015em;
-      margin-bottom: 0.45rem;
-    }
-    .feat-desc {
-      font-size: 0.86rem;
-      line-height: 1.58;
-      color: var(--text-dim);
-      max-width: 17rem;
-    }
-
-    /* Lower hero closer CTA (1:1 .hero-closer + .cta-pill circular clip-path fill) */
-    .hero-closer {
-      margin-top: auto;
-      padding-top: 4.5rem;
-      text-align: center;
-    }
-    .hero-closer-line {
-      font-size: clamp(1.45rem, 2.5vw, 2.1rem);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      color: #3f3d3c;
-      display: inline-flex;
+    .deck-row {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.48rem;
-      flex-wrap: wrap;
-    }
-    .cta-pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.24em 0.72em 0.28em;
+      justify-content: space-between;
+      padding: 11px 13px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 208, 86, 0.22);
-      color: var(--accent);
-      overflow: hidden;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       cursor: pointer;
-      transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                  border-color 0.45s ease,
-                  box-shadow 0.45s ease;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .cta-pill::after {
+    .deck-row:hover { border-color: rgba(255, 208, 86, 0.30); background: rgba(255, 255, 255, 0.045); }
+    .deck-row-l { display: flex; flex-direction: column; }
+    .deck-row-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .deck-row-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+    .mini-switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: #23232c;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .mini-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8f8f9d;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s;
+    }
+    .deck-row.on .mini-switch { background: var(--accent); }
+    .deck-row.on .mini-switch::after { transform: translateX(16px); background: var(--accent-ink); }
+    .deck-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .deck-foot strong { color: var(--accent); font-weight: 600; }
+
+    /* ============================================================
+       SECTION HEADERS & BENTO GRID WITH CURSOR SPOTLIGHT
+       ============================================================ */
+    .sec { padding: 78px 0; }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+    .sec-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .sec-desc { font-size: 14.5px; color: var(--sub); max-width: 420px; }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .b-card {
+      position: relative;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 26px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .b-card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: var(--accent);
-      clip-path: circle(0% at 50% 50%);
-      transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 208, 86, 0.12), transparent 65%);
     }
-    .cta-pill span { position: relative; z-index: 1; }
-    .cta-pill:hover {
-      color: var(--accent-ink);
-      border-color: var(--accent);
-      box-shadow: 0 0 36px rgba(255, 208, 86, 0.25);
-    }
-    .cta-pill:hover::after { clip-path: circle(85% at 50% 50%); }
-
-    /* Corner utility icons (bottom-right) */
-    .corner-links {
-      position: fixed;
-      right: 1.5rem;
-      bottom: 1.35rem;
-      z-index: 900;
-      display: flex;
-      align-items: center;
-      gap: 1.05rem;
-    }
-    .corner-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      color: #767676;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      transition: color 0.2s ease, transform 0.2s ease;
-    }
-    .corner-btn:hover { color: var(--accent); transform: translateY(-1px); }
-    .corner-btn svg { width: 20px; height: 20px; }
-
-    /* ============================================================
-       SUB-PAGES (/modules, /changelog, /faq)
-       ============================================================ */
-    .sub-wrap {
-      width: 100%;
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 2.8rem 2rem 5rem;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      margin-bottom: 1.8rem;
-      transition: color 0.2s ease;
-    }
-    .back-link:hover { color: var(--accent); }
-    .back-link svg { width: 16px; height: 16px; transition: transform 0.2s ease; }
-    .back-link:hover svg { transform: translateX(-4px); }
-
-    /* Modules 2-column showcase */
-    .modules-layout {
-      display: grid;
-      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-      gap: 3rem;
-      align-items: start;
-    }
-    .modules-intro h1 {
-      font-size: clamp(2rem, 3.2vw, 2.85rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-    }
-    .modules-intro p {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      line-height: 1.65;
-      margin-bottom: 1.4rem;
-    }
-    .client-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1.8rem;
-    }
-    .client-pill {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: #cfcbca;
-      background: #0e0e0e;
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 0.28rem 0.72rem;
-    }
-    .client-pill b { color: var(--accent); font-weight: 500; }
-    .tw-btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      background: var(--accent);
-      color: #000000;
-      font-weight: 600;
-      font-size: 0.92rem;
-      padding: 0.68rem 1.35rem;
+    .b-card:hover { border-color: rgba(255, 208, 86, 0.32); transform: translateY(-2px); }
+    .b-card:hover::before { opacity: 1; }
+    .b-span-7 { grid-column: span 7; }
+    .b-span-5 { grid-column: span 5; }
+    .b-span-4 { grid-column: span 4; }
+    .b-span-8 { grid-column: span 8; }
+    .b-ico {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      border: 0;
-      cursor: pointer;
-      transition: filter 0.2s ease, transform 0.2s ease;
+      background: rgba(255, 208, 86, 0.10);
+      border: 1px solid rgba(255, 208, 86, 0.26);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
     }
-    .tw-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-
-    /* Interactive GUI stage wrapper (1:1 .tw-menu-preview framing) */
-    .modules-stage-wrap {
-      width: 100%;
-      overflow-x: auto;
-      padding-bottom: 8px;
-    }
-    .modules-stage-wrap .gui-shell {
-      border-radius: 22px;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      font-size: 14px;
-    }
-
-    /* Changelog vertical feed */
-    .cl-list {
-      max-width: 780px;
-      margin-top: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2.2rem;
-    }
-    .cl-card {
-      padding-bottom: 2.2rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .cl-card:last-child { border-bottom: 0; }
-    .cl-head {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.85rem;
-    }
-    .cl-date {
-      font-size: 1.25rem;
-      font-weight: 600;
+    .b-ico svg { width: 20px; height: 20px; }
+    .b-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      margin-bottom: 8px;
     }
-    .cl-ver {
+    .b-card p { font-size: 14px; color: var(--sub); line-height: 1.6; }
+    .b-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .b-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      background: #101010;
-      border: 1px solid var(--border-subtle);
-      padding: 0.16rem 0.55rem;
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
       border-radius: 8px;
     }
-    .cl-badge-new {
-      font-size: 0.72rem;
+    .b-tag b { color: var(--accent); font-weight: 600; }
+
+    /* ============================================================
+       INTERACTIVE 1:1 GUI STUDIO SECTION
+       ============================================================ */
+    .studio-frame {
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(20, 20, 26, 0.9) 0%, rgba(11, 11, 15, 0.96) 100%);
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+    }
+    .studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .studio-hint {
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .studio-hint strong { color: var(--accent); font-weight: 600; }
+    .studio-stage {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .studio-stage .gui-shell {
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* ============================================================
+       CHANGELOG + FAQ TWO-COLUMN SPLIT
+       ============================================================ */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .cl-box {
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 26px;
+    }
+    .cl-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .cl-ver-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
       font-weight: 600;
       color: var(--accent-ink);
       background: var(--accent);
-      padding: 0.14rem 0.55rem;
+      padding: 4px 10px;
       border-radius: 999px;
     }
-    .cl-ul {
+    .cl-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 11px;
     }
-    .cl-ul li {
+    .cl-list li {
       position: relative;
-      padding-left: 1.1rem;
-      font-size: 0.9rem;
-      color: #a8a3a1;
+      padding-left: 16px;
+      font-size: 13.5px;
+      color: var(--sub);
       line-height: 1.55;
     }
-    .cl-ul li::before {
+    .cl-list li::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 0.62em;
-      width: 5px;
-      height: 5px;
+      top: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--accent);
     }
 
-    /* FAQ hairline-separated accordion */
-    .faq-head {
-      max-width: 780px;
-      margin-bottom: 2.2rem;
+    .faq-box {
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 24px;
     }
-    .faq-head h1 {
-      font-size: clamp(2rem, 3.6vw, 3rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 0.85rem;
-    }
-    .faq-head p {
-      font-size: 0.94rem;
-      color: var(--text-muted);
-    }
-    .faq-head p a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-    .faq-list {
-      max-width: 820px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    .faq-item {
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .faq-q {
+    .faq-row { border-bottom: 1px solid var(--border); }
+    .faq-row:last-child { border-bottom: 0; }
+    .faq-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 1.2rem 0;
+      gap: 14px;
+      padding: 18px 0;
       background: transparent;
       border: 0;
-      color: #f0ecea;
-      font-size: 1rem;
-      font-weight: 500;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: color 0.2s ease;
+      transition: color 0.18s;
     }
-    .faq-q:hover { color: var(--accent); }
-    .faq-q svg {
-      width: 18px;
-      height: 18px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
-    }
-    .faq-item.open .faq-q svg { transform: rotate(45deg); color: var(--accent); }
-    .faq-a {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .faq-item.open .faq-a { grid-template-rows: 1fr; }
-    .faq-a-inner {
-      overflow: hidden;
-    }
-    .faq-a p {
-      padding-bottom: 1.25rem;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
+    .faq-btn:hover { color: var(--accent); }
+    .faq-btn svg { width: 17px; height: 17px; color: var(--muted); transition: transform 0.25s, color 0.2s; flex-shrink: 0; }
+    .faq-row.open .faq-btn svg { transform: rotate(45deg); color: var(--accent); }
+    .faq-ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    .faq-row.open .faq-ans { grid-template-rows: 1fr; }
+    .faq-ans > div { overflow: hidden; }
+    .faq-ans p { padding-bottom: 18px; font-size: 13.5px; color: var(--sub); line-height: 1.6; }
 
     /* ============================================================
+       CONVERSION FOOTER CARD
+       ============================================================ */
+    .cta-banner {
+      margin: 28px 0 64px;
+      border-radius: 24px;
+      padding: 46px 36px;
+      background:
+        radial-gradient(ellipse 65% 85% at 50% 100%, rgba(255, 208, 86, 0.16), transparent 72%),
+        linear-gradient(180deg, #121218 0%, #0b0b0f 100%);
+      border: 1px solid rgba(255, 208, 86, 0.26);
+      text-align: center;
+    }
+    .cta-banner h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .cta-banner p {
+      font-size: 15px;
+      color: var(--sub);
+      max-width: 520px;
+      margin: 0 auto 26px;
+    }
+    .cta-banner-btns {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      padding: 0 0 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--sub); text-decoration: none; transition: color 0.18s; }
+    footer a:hover { color: var(--accent); }
+
+    /* Scroll reveal animation */
+    .rv {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .rv.in { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
        EMBEDDED 1:1 ATUA WPF CLIENT PREVIEW STYLES
        ============================================================ */
     /* ============================================================
@@ -1300,189 +1389,227 @@
     }
     .gui-toast.show { opacity: 1; transform: none; }
 
-
-    /* Override inside modules preview so Inter & crisp pixel sizes match WPF 1:1 */
-    .gui-shell { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    .gui-shell * { line-height: 1.4; }
-
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 1080px) {
-      .home-grid { grid-template-columns: 1fr; gap: 3.2rem; }
-      .modules-layout { grid-template-columns: 1fr; gap: 2rem; }
+    @media (max-width: 980px) {
+      .hero-grid, .dual-grid { grid-template-columns: 1fr; }
+      .b-span-7, .b-span-5, .b-span-4, .b-span-8 { grid-column: span 12; }
+      .nav-links { display: none; }
     }
-    @media (max-width: 780px) {
-      html { font-size: 100%; }
-      .tw-nav-left, .tw-nav-right { display: none; }
-      .tw-burger { display: inline-flex; }
-      .tw-nav-inner { padding: 0 1.25rem; }
-      .home-section, .sub-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
-      .feat-grid { grid-template-columns: 1fr; row-gap: 2rem; }
-      .hero-closer { padding-top: 3rem; }
+    @media (max-width: 640px) {
+      .container { padding: 0 18px; }
+      .hero { padding: 112px 0 56px; }
+      .cta-banner { padding: 34px 20px; }
+      .nav-icon-btn span { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Subtle pixelated geometric ATUA watermarks (1:1 timewarp canvas framing) -->
-  <svg class="tw-wm tw-wm-tr" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-    <rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="6" height="1"/>
-    <rect x="4" y="3" width="3" height="2"/><rect x="9" y="3" width="3" height="2"/>
-    <rect x="3" y="5" width="3" height="3"/><rect x="10" y="5" width="3" height="3"/>
-    <rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="4"/>
-    <rect x="11" y="10" width="3" height="4"/><rect x="1" y="14" width="4" height="1"/>
-    <rect x="11" y="14" width="4" height="1"/>
-  </svg>
-  <svg class="tw-wm tw-wm-bl" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-    <rect x="6" y="1" width="4" height="1"/><rect x="5" y="2" width="6" height="1"/>
-    <rect x="4" y="3" width="3" height="2"/><rect x="9" y="3" width="3" height="2"/>
-    <rect x="3" y="5" width="3" height="3"/><rect x="10" y="5" width="3" height="3"/>
-    <rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="4"/>
-    <rect x="11" y="10" width="3" height="4"/><rect x="1" y="14" width="4" height="1"/>
-    <rect x="11" y="14" width="4" height="1"/>
-  </svg>
-  <div class="hero-closer-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-aura" aria-hidden="true"></div>
 
-  <!-- FIXED TOP NAVBAR -->
-  <header class="tw-nav">
-    <div class="tw-nav-inner">
-      <nav class="tw-nav-left" aria-label="Primary">
-        <button class="tw-nav-link active" data-route="home" type="button">home</button>
-        <button class="tw-nav-link" data-route="modules" type="button">modules</button>
-        <button class="tw-nav-link" data-route="changelog" type="button">changelog <span class="tw-new-tag">new</span></button>
-        <button class="tw-nav-link" data-route="faq" type="button">faq</button>
+  <!-- FLOATING GLASS NAVBAR -->
+  <div class="nav-shell">
+    <header class="nav-pill">
+      <a class="brand" href="#top">
+        <span class="brand-crest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 3 21h4.5l2-4.5h5l2 4.5H21L12 3Z"/><path d="M10.2 13.2h3.6"/>
+          </svg>
+        </span>
+        <span class="brand-name">ATUA</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#preview">Live GUI</a>
+        <a href="#updates">Changelog</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <div class="tw-nav-right">
-        <a class="tw-nav-link discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord</a>
-        <a class="tw-nav-link accent dl-exe-link" href="./downloads/ATUA.exe" download>get atua</a>
+      <div class="nav-actions">
+        <a class="nav-icon-btn discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+          <span>Discord</span>
+        </a>
+        <a class="nav-dl-btn dl-exe-link" href="./downloads/ATUA.exe" download>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
       </div>
-      <button class="tw-burger" id="twBurger" type="button" aria-label="Menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <div class="tw-mobile-drawer" id="twMobileDrawer">
-    <button class="tw-nav-link" data-route="home" type="button">home</button>
-    <button class="tw-nav-link" data-route="modules" type="button">modules</button>
-    <button class="tw-nav-link" data-route="changelog" type="button">changelog <span class="tw-new-tag">new</span></button>
-    <button class="tw-nav-link" data-route="faq" type="button">faq</button>
-    <a class="tw-nav-link discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord</a>
-    <a class="tw-nav-link accent dl-exe-link" href="./downloads/ATUA.exe" download>get atua</a>
+    </header>
   </div>
 
-  <!-- ============================================================
-       VIEW 1: HOME (1:1 timewarp.club layout in ATUA gold #FFD056)
-       ============================================================ -->
-  <main class="tw-view active" id="view-home">
-    <section class="home-section">
-      <div class="home-grid">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="rv in">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span>ATUA External · <span id="heroVer">v1.0.12</span> · 1.7.10 &amp; 1.8.9</span>
+          </div>
+          <h1>External Precision.<br><span class="gold-grad">Built for Legacy PvP.</span></h1>
+          <p class="hero-sub">
+            A lightweight, external desktop suite crafted for Lunar Client, Badlion, OneClient Fabric, CheatBreaker, and Vanilla. One auto-updating loader, zero FPS drop, complete control from outside the game.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn-gold dl-exe-link" href="./downloads/ATUA.exe" download>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download ATUA</span>
+            </a>
+            <a class="btn-ghost" href="#preview">
+              <span>Inspect Live GUI</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-val">50<span>+</span></div>
+              <div class="metric-lbl">Refined Modules</div>
+            </div>
+            <div>
+              <div class="metric-val">5<span>x</span></div>
+              <div class="metric-lbl">Supported Clients</div>
+            </div>
+            <div>
+              <div class="metric-val">Auto</div>
+              <div class="metric-lbl">Self-Updating Loader</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Floating Runtime Deck -->
+        <div class="deck-frame rv in" style="transition-delay:100ms">
+          <div class="deck-top">
+            <div class="deck-title">
+              <span class="pulse-dot"></span>
+              <span id="deckClientLabel">Lunar Client · 1.8.9</span>
+            </div>
+            <span class="deck-badge">BRIDGE ACTIVE</span>
+          </div>
+          <div class="deck-clients" id="deckClients">
+            <button class="deck-client-chip active" data-client="Lunar Client · 1.7 / 1.8" type="button">Lunar</button>
+            <button class="deck-client-chip" data-client="Badlion Client · 1.8.9" type="button">Badlion</button>
+            <button class="deck-client-chip" data-client="OneClient Fabric · 1.8.9" type="button">OneClient</button>
+            <button class="deck-client-chip" data-client="CheatBreaker · 1.7 / 1.8" type="button">CheatBreaker</button>
+            <button class="deck-client-chip" data-client="Vanilla · 1.7.10 / 1.8.9" type="button">Vanilla</button>
+          </div>
+          <div class="deck-rows" id="deckRows">
+            <div class="deck-row on">
+              <div class="deck-row-l">
+                <span class="deck-row-name">Aim Assist &amp; Bow Aimbot</span>
+                <span class="deck-row-meta">GCD Quantized · Humanized Smooth</span>
+              </div>
+              <span class="mini-switch"></span>
+            </div>
+            <div class="deck-row on">
+              <div class="deck-row-l">
+                <span class="deck-row-name">Auto Armor &amp; Inv Cleaner</span>
+                <span class="deck-row-meta">Enchant-Aware · Safe Shift-Click</span>
+              </div>
+              <span class="mini-switch"></span>
+            </div>
+            <div class="deck-row on">
+              <div class="deck-row-l">
+                <span class="deck-row-name">3D Cosmetics Studio</span>
+                <span class="deck-row-meta">Cape · Kill Effects · Elemental Aura</span>
+              </div>
+              <span class="mini-switch"></span>
+            </div>
+            <div class="deck-row">
+              <div class="deck-row-l">
+                <span class="deck-row-name">Nick Hider &amp; Skin Spoof</span>
+                <span class="deck-row-meta">Clean Restore on Unload</span>
+              </div>
+              <span class="mini-switch"></span>
+            </div>
+          </div>
+          <div class="deck-foot">
+            <span>Keybinds: <strong>Auto-Synced</strong></span>
+            <span>Status: <strong>Ready in Game</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO FEATURE ARCHITECTURE -->
+  <section class="sec" id="features">
+    <div class="container">
+      <div class="sec-head rv">
         <div>
-          <h1 class="hero-h1" data-reveal style="transition-delay:40ms">
-            why <span class="tw-pill">atua</span><br>?
-          </h1>
-          <p class="hero-lead" data-reveal style="transition-delay:120ms">
-            undetectable, lightweight, and fully customizable.
-            external precision built for 1.7.10 &amp; 1.8.9 — lunar, badlion, oneclient, cheatbreaker &amp; vanilla.
-            the way minecraft pvp used to be.
-          </p>
-          <div class="hero-links" data-reveal style="transition-delay:200ms">
-            <button class="tw-arrow-link" data-route="modules" type="button">
-              <span>view modules</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button class="tw-arrow-link" data-route="changelog" type="button">
-              <span>view changelog</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-          </div>
+          <div class="sec-kicker">Architecture</div>
+          <h2 class="sec-title">Engineered for smooth gameplay.</h2>
         </div>
-
-        <div class="feat-grid">
-          <div class="feat-item" data-reveal style="transition-delay:110ms">
-            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
-              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
-            </svg>
-            <div class="feat-title">always up to date</div>
-            <p class="feat-desc">download the lightweight atua loader once — every client and loader update syncs automatically in the background.</p>
-          </div>
-
-          <div class="feat-item" data-reveal style="transition-delay:170ms">
-            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/>
-              <path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>
-            </svg>
-            <div class="feat-title">user friendly</div>
-            <p class="feat-desc">clean external desktop gui with live profiles, custom keybinds, and 1:1 3d previews for cape, kill effects &amp; aura.</p>
-          </div>
-
-          <div class="feat-item" data-reveal style="transition-delay:230ms">
-            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
-              <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
-              <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
-              <path d="m2 2 20 20"/>
-            </svg>
-            <div class="feat-title">one step ahead</div>
-            <p class="feat-desc">humanized aiming, gcd-quantized rotations, and native multi-client support across lunar, badlion, oneclient &amp; cheatbreaker.</p>
-          </div>
-
-          <div class="feat-item" data-reveal style="transition-delay:290ms">
-            <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            </svg>
-            <div class="feat-title">like a family</div>
-            <p class="feat-desc">we actually listen to our users — you tell us what you want on discord, we build it. it's your client as much as ours.</p>
-          </div>
-        </div>
+        <p class="sec-desc">Every subsystem is built for zero render-thread stutter — even inside packed 50-player multiplayer lobbies.</p>
       </div>
 
-      <div class="hero-closer" data-reveal style="transition-delay:340ms">
-        <div class="hero-closer-line">
-          <span>stop missing out.</span>
-          <a class="cta-pill dl-exe-link" href="./downloads/ATUA.exe" download><span>get atua</span></a>
-          <span>now.</span>
+      <div class="bento" id="bentoGrid">
+        <div class="b-card b-span-7 rv">
+          <div class="b-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          </div>
+          <h3>Native Multi-Client Compatibility</h3>
+          <p>Automatic instance discovery across Lunar Client, Badlion, OneClient Fabric, CheatBreaker, and Vanilla 1.7.10 / 1.8.9. Pick any running Minecraft instance from one clean loader.</p>
+          <div class="b-tags">
+            <span class="b-tag"><b>Lunar</b> 1.7 / 1.8</span>
+            <span class="b-tag"><b>Badlion</b> 1.8.9</span>
+            <span class="b-tag"><b>OneClient</b> Fabric</span>
+            <span class="b-tag"><b>CheatBreaker</b> 1.7 / 1.8</span>
+            <span class="b-tag"><b>Vanilla</b> 1.7 / 1.8</span>
+          </div>
+        </div>
+
+        <div class="b-card b-span-5 rv">
+          <div class="b-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </div>
+          <h3>Zero-Friction Auto-Updater</h3>
+          <p>Download ATUA.exe once. Both the loader and external client check SHA-256 integrity on launch and update themselves silently with zero manual re-downloads.</p>
+        </div>
+
+        <div class="b-card b-span-4 rv">
+          <div class="b-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+          </div>
+          <h3>Humanized Combat Engine</h3>
+          <p>GCD-quantized aim smoothing, Bow Aimbot prediction, smart clicker pause while eating or drawing bows, and enchantment-aware AutoArmor.</p>
+        </div>
+
+        <div class="b-card b-span-4 rv">
+          <div class="b-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          </div>
+          <h3>3D Cosmetics Studio</h3>
+          <p>Real-time side-by-side 3D skin previews for animated Capes, Kill Effects (Divine Smite, Frost Shatter, Soul Ascend, Void Implosion), and Elemental Auras.</p>
+        </div>
+
+        <div class="b-card b-span-4 rv">
+          <div class="b-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <h3>Lobby-Proof Performance</h3>
+          <p>Per-entity render caching and precomputed eye-space Chams keep frame pacing locked at singleplayer FPS even with 40+ players around you.</p>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <!-- ============================================================
-       VIEW 2: MODULES (1:1 Interactive ATUA Client GUI Showcase)
-       ============================================================ -->
-  <section class="tw-view" id="view-modules">
-    <div class="sub-wrap">
-      <button class="back-link" data-route="home" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-        <span>back to home</span>
-      </button>
-
-      <div class="modules-layout">
-        <div class="modules-intro" data-reveal>
-          <h1><span class="tw-pill">modules</span></h1>
-          <p>
-            explore the real external atua interface right in your browser.
-            click any module to test every slider, toggle, keybind, and accent color live.
-          </p>
-          <div class="client-pills">
-            <span class="client-pill"><b>lunar</b> 1.7 / 1.8</span>
-            <span class="client-pill"><b>badlion</b> 1.8.9</span>
-            <span class="client-pill"><b>oneclient</b> fabric</span>
-            <span class="client-pill"><b>cheatbreaker</b> 1.7 / 1.8</span>
-            <span class="client-pill"><b>vanilla</b> 1.7 / 1.8</span>
-          </div>
-          <a class="tw-btn-primary dl-exe-link" href="./downloads/ATUA.exe" download>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>download atua</span>
-          </a>
+  <!-- INTERACTIVE 1:1 ATUA CLIENT GUI SHOWCASE -->
+  <section class="sec" id="preview">
+    <div class="container">
+      <div class="sec-head rv">
+        <div>
+          <div class="sec-kicker">Interactive Preview</div>
+          <h2 class="sec-title">Test the real interface live.</h2>
         </div>
+        <p class="sec-desc">Every tab, module, slider, dropdown, hotkey, and accent color works directly in your browser.</p>
+      </div>
 
-        <div class="modules-stage-wrap" data-reveal style="transition-delay:90ms">
-                <div class="gui-shell" id="guiShell">
+      <div class="studio-frame rv">
+        <div class="studio-bar">
+          <div class="studio-hint">Click <strong>any module</strong> to open all settings · Drag sliders · Switch accent colors in <strong>Settings</strong></div>
+          <span class="deck-badge">1:1 WPF PREVIEW</span>
+        </div>
+        <div class="studio-stage">
+<div class="gui-shell" id="guiShell">
                   <div class="gui-titlebar">
                     <div class="gui-win-btns">
                       <span class="gui-win-btn">—</span>
@@ -1551,191 +1678,132 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       VIEW 3: CHANGELOG
-       ============================================================ -->
-  <section class="tw-view" id="view-changelog">
-    <div class="sub-wrap">
-      <button class="back-link" data-route="home" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-        <span>back to home</span>
-      </button>
-
-      <h1 class="hero-h1" data-reveal><span class="tw-pill">changelog</span></h1>
-
-      <div class="cl-list">
-        <article class="cl-card" data-reveal style="transition-delay:70ms">
-          <div class="cl-head">
-            <span class="cl-date">latest update</span>
-            <span class="cl-ver" id="clVersion">v1.0.12</span>
-            <span class="cl-badge-new">new</span>
+  <!-- CHANGELOG + FAQ -->
+  <section class="sec" id="updates">
+    <div class="container">
+      <div class="dual-grid">
+        <div class="cl-box rv">
+          <div class="sec-kicker">Release Feed</div>
+          <div class="cl-pill-row">
+            <h2 class="sec-title" style="font-size:26px;">Latest Update</h2>
+            <span class="cl-ver-tag" id="clVersion">v1.0.12</span>
           </div>
-          <ul class="cl-ul">
-            <li>automatic self-updating loader — download ATUA.exe once and receive all future loader &amp; client updates automatically</li>
-            <li>eliminated multiplayer lobby lag with per-entity render-frame caching and precomputed eye-space chams</li>
-            <li>fixed Bow Aimbot target detection across Badlion, OneClient, CheatBreaker &amp; Lunar</li>
-            <li>improved AutoArmor shift-click reliability, cursor-item protection &amp; InvCleaner coordination</li>
-            <li>expanded CheatBreaker 1.7.10 &amp; 1.8.9 runtime mappings with clean in-game screen detection</li>
-            <li>redesigned side-by-side 3D cosmetics studio for Cape, Kill Effects &amp; Aura with 1:1 in-game parity</li>
-            <li>strict per-PID auto-close &amp; clean ATUA Injected in-game toast matching the desktop GUI</li>
+          <ul class="cl-list">
+            <li>Self-updating ATUA.exe loader — zero manual re-downloads on future updates</li>
+            <li>Enchantment-aware AutoArmor across Badlion, OneClient, CheatBreaker &amp; Lunar</li>
+            <li>Zero-lag multiplayer optimization with 90ms per-entity HP caching &amp; eye-space Chams</li>
+            <li>Expanded CheatBreaker 1.7.10 &amp; 1.8.9 matrix, KeyBinding &amp; visual module mappings</li>
+            <li>Clean bridge unload with full NickHider name &amp; skin texture restoration</li>
+            <li>Compact zoomed 3D Cosmetics studio for Cape, Kill Effects &amp; Aura</li>
           </ul>
-        </article>
+        </div>
 
-        <article class="cl-card" data-reveal style="transition-delay:140ms">
-          <div class="cl-head">
-            <span class="cl-date">multi-client expansion</span>
-            <span class="cl-ver">v1.0.11</span>
+        <div class="faq-box rv" id="faq">
+          <div class="faq-row open">
+            <button class="faq-btn" type="button">
+              <span>Which Minecraft clients &amp; versions does ATUA support?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-ans"><div><p>ATUA supports Lunar Client (1.7.10 &amp; 1.8.9), Badlion Client (1.8.9), OneClient Fabric (1.8.9), CheatBreaker (1.7.10 &amp; 1.8.9), and Vanilla 1.7.10 / 1.8.9 on 64-bit Windows 10 &amp; 11.</p></div></div>
           </div>
-          <ul class="cl-ul">
-            <li>added full OneClient 1.8.9 Fabric (Ornithe) &amp; Badlion 1.8.9 Notch mapping tables</li>
-            <li>dynamic Minecraft keybind auto-detection directly from options.txt &amp; live GameSettings</li>
-            <li>clicker auto-pause when eating, drinking potions, or drawing a bow</li>
-            <li>single-window seamless loader-to-client injection handoff with multi-instance picker</li>
-          </ul>
-        </article>
+          <div class="faq-row">
+            <button class="faq-btn" type="button">
+              <span>Do I have to re-download ATUA.exe when updates drop?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-ans"><div><p>No. Once you have the latest ATUA.exe loader, it automatically updates both itself and the client bundle on startup with SHA-256 verification.</p></div></div>
+          </div>
+          <div class="faq-row">
+            <button class="faq-btn" type="button">
+              <span>Does ATUA work with swapped mouse buttons or custom sneak keys?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-ans"><div><p>Yes. ATUA reads your active Attack, Use, Sneak, and Drop keybinds directly from Minecraft so swapped mouse binds and custom keys work automatically.</p></div></div>
+          </div>
+          <div class="faq-row">
+            <button class="faq-btn" type="button">
+              <span>How do I get support or suggest new features?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-ans"><div><p>Join our official Discord community via the Discord button in the header or footer for instant support, configs, and update announcements.</p></div></div>
+          </div>
+        </div>
       </div>
+
+      <!-- CONVERSION BANNER -->
+      <div class="cta-banner rv">
+        <h2>Ready to launch <span class="gold-grad">ATUA</span>?</h2>
+        <p>Start your Minecraft client, run the single auto-updating loader, and control everything cleanly from outside the game.</p>
+        <div class="cta-banner-btns">
+          <a class="btn-gold dl-exe-link" href="./downloads/ATUA.exe" download>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download ATUA</span>
+          </a>
+          <a class="btn-ghost discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">
+            <span>Join Discord Community</span>
+          </a>
+        </div>
+      </div>
+
+      <footer>
+        <span>© 2026 ATUA Client · External Minecraft Suite</span>
+        <div style="display:flex;gap:18px;">
+          <a href="#features">Features</a>
+          <a href="#preview">Live GUI</a>
+          <a class="discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">Discord</a>
+        </div>
+      </footer>
     </div>
   </section>
-
-  <!-- ============================================================
-       VIEW 4: FAQ
-       ============================================================ -->
-  <section class="tw-view" id="view-faq">
-    <div class="sub-wrap">
-      <button class="back-link" data-route="home" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-        <span>back to home</span>
-      </button>
-
-      <div class="faq-head" data-reveal>
-        <h1>frequent <span class="tw-pill">questions</span></h1>
-        <p>still need help? join our <a class="discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener">discord server</a> and ask anytime.</p>
-      </div>
-
-      <div class="faq-list" data-reveal style="transition-delay:80ms">
-        <div class="faq-item">
-          <button class="faq-q" type="button">
-            <span>which minecraft clients and versions are supported?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          </button>
-          <div class="faq-a"><div class="faq-a-inner"><p>atua supports lunar client (1.7.10 &amp; 1.8.9), badlion client (1.8.9), oneclient fabric (1.8.9), cheatbreaker (1.7.10 &amp; 1.8.9), and vanilla minecraft 1.7.10 / 1.8.9 on windows 10 &amp; 11 (64-bit).</p></div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" type="button">
-            <span>do i need to re-download the loader after every update?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          </button>
-          <div class="faq-a"><div class="faq-a-inner"><p>no. atua.exe automatically checks for both loader and client updates on startup, verifies sha-256 integrity, and updates seamlessly in the background.</p></div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" type="button">
-            <span>how do i inject atua into minecraft?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          </button>
-          <div class="faq-a"><div class="faq-a-inner"><p>launch your minecraft client first, then open atua.exe. it automatically detects running javaw.exe instances, lets you select one if multiple are open, and injects in a single click.</p></div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" type="button">
-            <span>does atua work with custom minecraft keybinds?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          </button>
-          <div class="faq-a"><div class="faq-a-inner"><p>yes. atua automatically reads your live attack, use, sneak, and drop bindings from minecraft so swapped mouse buttons and custom sneak keys work out of the box.</p></div></div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q" type="button">
-            <span>can i save multiple configs for different servers?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          </button>
-          <div class="faq-a"><div class="faq-a-inner"><p>yes. open the settings tab to create, switch, duplicate, or delete unlimited named profiles at any time without restarting minecraft.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CORNER UTILITY ICONS (bottom-right, 1:1 timewarp motif) -->
-  <aside class="corner-links" aria-label="Utility links">
-    <button class="corner-btn" data-route="faq" type="button" title="FAQ">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
-        <path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
-      </svg>
-    </button>
-    <a class="corner-btn discord-link" href="https://discord.gg/cVYWvQsPjD" target="_blank" rel="noopener" title="Discord Support">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
-        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-        <path d="M12 17h.01"/>
-      </svg>
-    </a>
-  </aside>
 
   <script>
-    // ============================================================
-    // SPA ROUTER + STAGGERED ENTRANCE REVEAL (1:1 timewarp feel)
-    // ============================================================
-    const routes = ['home', 'modules', 'changelog', 'faq'];
-    const drawer = document.getElementById('twMobileDrawer');
-
-    function revealView(viewEl) {
-      const items = viewEl.querySelectorAll('[data-reveal]');
-      items.forEach(el => el.classList.remove('revealed'));
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          items.forEach(el => el.classList.add('revealed'));
-        });
-      });
-    }
-
-    function navigate(route, pushHash = true) {
-      if (!routes.includes(route)) route = 'home';
-      document.querySelectorAll('.tw-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + route));
-      document.querySelectorAll('[data-route]').forEach(btn => {
-        if (btn.classList.contains('tw-nav-link')) {
-          btn.classList.toggle('active', btn.dataset.route === route);
-        }
-      });
-      if (drawer) drawer.classList.remove('open');
-      if (pushHash) {
-        const targetHash = route === 'home' ? '#' : '#' + route;
-        if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      const activeView = document.getElementById('view-' + route);
-      if (activeView) revealView(activeView);
-      if (route === 'modules') {
-        requestAnimationFrame(() => {
-          if (typeof fitGuiShell === 'function') fitGuiShell();
-          if (typeof syncNavPill === 'function') syncNavPill();
-        });
-      }
-    }
-
-    document.addEventListener('click', e => {
-      const trigger = e.target.closest('[data-route]');
-      if (!trigger) return;
-      e.preventDefault();
-      navigate(trigger.dataset.route);
+    // Hero interactive deck toggles & client switcher
+    document.getElementById('deckClients').addEventListener('click', e => {
+      const btn = e.target.closest('.deck-client-chip');
+      if (!btn) return;
+      document.querySelectorAll('.deck-client-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('deckClientLabel').textContent = btn.dataset.client;
+    });
+    document.getElementById('deckRows').addEventListener('click', e => {
+      const row = e.target.closest('.deck-row');
+      if (row) row.classList.toggle('on');
     });
 
-    document.getElementById('twBurger').addEventListener('click', () => {
-      drawer.classList.toggle('open');
+    // Cursor-tracking warm gold spotlight on Bento cards
+    document.querySelectorAll('.b-card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
     });
 
     // FAQ accordion
-    document.querySelectorAll('.faq-q').forEach(btn => {
+    document.querySelectorAll('.faq-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const item = btn.closest('.faq-item');
-        const wasOpen = item.classList.contains('open');
-        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-        if (!wasOpen) item.classList.add('open');
+        const row = btn.closest('.faq-row');
+        const wasOpen = row.classList.contains('open');
+        document.querySelectorAll('.faq-row').forEach(r => r.classList.remove('open'));
+        if (!wasOpen) row.classList.add('open');
       });
     });
 
+    // Scroll reveal observer
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
     // ============================================================
-    // 1:1 INTERACTIVE ATUA GUI PREVIEW (/modules)
+    // 1:1 INTERACTIVE ATUA GUI PREVIEW
     // ============================================================
-    // ============================================================
-    const ICONS = {"mouse-left":"<path d=\"M12 7.318V10\" /> <path d=\"M5 10v5a7 7 0 0 0 14 0V9c0-3.527-2.608-6.515-6-7\" /> <circle cx=\"7\" cy=\"4\" r=\"2\" />","mouse-right":"<path d=\"M12 7.318V10\" /> <path d=\"M19 10v5a7 7 0 0 1-14 0V9c0-3.527 2.608-6.515 6-7\" /> <circle cx=\"17\" cy=\"4\" r=\"2\" />","reach-arrow":"<path d=\"M2 5v14\" /> <path d=\"M22 5v14\" /> <path d=\"M6 12h12\" /> <polyline points=\"9 9 6 12 9 15\" /> <polyline points=\"15 9 18 12 15 15\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","rewind-clock":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />","wifi-lag":"<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />","anchor":"<path d=\"M12 22V8\" /> <path d=\"M5 12H2a10 10 0 0 0 20 0h-3\" /> <circle cx=\"12\" cy=\"5\" r=\"3\" />","bow-arrow":"<path d=\"M15 3h6v6\" /> <path d=\"M21 3 3 21\" /> <path d=\"M5 5a14 14 0 0 1 14 14\" /> <line x1=\"5\" y1=\"5\" x2=\"19\" y2=\"19\" />","shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","swords":"<polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\" /> <line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\" /> <line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\" /> <line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\" /> <polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\" /> <line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\" /> <line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\" /> <line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\" />","fishing-rod":"<path d=\"M4 11h1\" /> <path d=\"M8 15a2 2 0 0 1-4 0V3a1 1 0 0 1 1-1h.5C14 2 20 9 20 18v4\" /> <circle cx=\"18\" cy=\"18\" r=\"2\" />","hit-select":"<circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","flask-potion":"<path d=\"M10 2v6.292a7 7 0 1 0 4 0V2\" /> <path d=\"M5 15h14\" /> <path d=\"M8.5 2h7\" />","heart-plus":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"15\" /> <line x1=\"9\" y1=\"12\" x2=\"15\" y2=\"12\" />","package-plus":"<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />","bridge-blocks":"<rect x=\"2\" y=\"14\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"9\" y=\"9\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"15\" y=\"4\" width=\"7\" height=\"6\" rx=\"1.5\" />","key-w":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 16V8\" /> <polyline points=\"8.5 11.5 12 8 15.5 11.5\" />","key-s":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 8v8\" /> <polyline points=\"8.5 12.5 12 16 15.5 12.5\" />","move-horizontal":"<path d=\"m18 8 4 4-4 4\" /> <path d=\"M2 12h20\" /> <path d=\"m6 8-4 4 4 4\" />","arrow-big-up":"<path d=\"M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z\" />","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />","chevrons-up":"<polyline points=\"17 11 12 6 7 11\" /> <polyline points=\"17 18 12 13 7 18\" />","backpack":"<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\" /> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\" /> <path d=\"M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5\" /> <path d=\"M8 10h8\" />","octagon-stop":"<polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\" /> <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" /> <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" /> <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />","box-place":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","pickaxe":"<path d=\"M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912\" /> <path d=\"M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393\" /> <path d=\"M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z\" /> <path d=\"M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319\" />","wrench-tool":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/> <circle cx=\"7.5\" cy=\"7.5\" r=\"0.5\" fill=\"currentColor\"/>","tracer-lines":"<circle cx=\"12\" cy=\"19\" r=\"2\" /> <circle cx=\"5\" cy=\"6\" r=\"2\" /> <circle cx=\"19\" cy=\"6\" r=\"2\" /> <line x1=\"11\" y1=\"17.2\" x2=\"6\" y2=\"7.8\" /> <line x1=\"13\" y1=\"17.2\" x2=\"18\" y2=\"7.8\" /> <line x1=\"12\" y1=\"17\" x2=\"12\" y2=\"4\" />","box-esp":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\"1.5\" /> <line x1=\"7\" y1=\"12\" x2=\"17\" y2=\"12\" />","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /> <path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /> <path d=\"M2 9h20\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","route":"<circle cx=\"6\" cy=\"19\" r=\"3\" /> <path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\" /> <circle cx=\"18\" cy=\"5\" r=\"3\" />","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\" /> <path d=\"M4 6h.01\" /> <path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\" /> <path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\" /> <path d=\"M12 18h.01\" /> <path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"m13.41 10.59 5.66-5.66\" />","user-mask":"<path d=\"M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z\" /> <path d=\"M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z\" /> <path d=\"M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z\" />","bot-off":"<path d=\"M13.67 8H18a2 2 0 0 1 2 2v4.33\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M22 22 2 2\" /> <path d=\"M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 1.414-.586\" /> <path d=\"M9 13v2\" /> <path d=\"M9.67 4H12v2.33\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />","wifi":"<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />","ghost":"<path d=\"M9 10h.01\" /> <path d=\"M15 10h.01\" /> <path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/> <path d=\"M20 3v4\"/> <path d=\"M22 5h-4\"/> <path d=\"M4 17v2\"/> <path d=\"M5 18H3\"/>","cog":"<path d=\"M11 10.27 7 3.34\" /> <path d=\"m11 13.73-4 6.93\" /> <path d=\"M12 22v-2\" /> <path d=\"M12 2v2\" /> <path d=\"M14 12h8\" /> <path d=\"m17 20.66-1-1.73\" /> <path d=\"m17 3.34-1 1.73\" /> <path d=\"M2 12h2\" /> <path d=\"m20.66 17-1.73-1\" /> <path d=\"m20.66 7-1.73 1\" /> <path d=\"m3.34 17 1.73-1\" /> <path d=\"m3.34 7 1.73 1\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"8\" />"};
+const ICONS = {"mouse-left":"<path d=\"M12 7.318V10\" /> <path d=\"M5 10v5a7 7 0 0 0 14 0V9c0-3.527-2.608-6.515-6-7\" /> <circle cx=\"7\" cy=\"4\" r=\"2\" />","mouse-right":"<path d=\"M12 7.318V10\" /> <path d=\"M19 10v5a7 7 0 0 1-14 0V9c0-3.527 2.608-6.515 6-7\" /> <circle cx=\"17\" cy=\"4\" r=\"2\" />","reach-arrow":"<path d=\"M2 5v14\" /> <path d=\"M22 5v14\" /> <path d=\"M6 12h12\" /> <polyline points=\"9 9 6 12 9 15\" /> <polyline points=\"15 9 18 12 15 15\" />","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\" /> <line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","rewind-clock":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />","wifi-lag":"<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />","anchor":"<path d=\"M12 22V8\" /> <path d=\"M5 12H2a10 10 0 0 0 20 0h-3\" /> <circle cx=\"12\" cy=\"5\" r=\"3\" />","bow-arrow":"<path d=\"M15 3h6v6\" /> <path d=\"M21 3 3 21\" /> <path d=\"M5 5a14 14 0 0 1 14 14\" /> <line x1=\"5\" y1=\"5\" x2=\"19\" y2=\"19\" />","shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","swords":"<polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\" /> <line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\" /> <line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\" /> <line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\" /> <polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\" /> <line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\" /> <line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\" /> <line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\" />","fishing-rod":"<path d=\"M4 11h1\" /> <path d=\"M8 15a2 2 0 0 1-4 0V3a1 1 0 0 1 1-1h.5C14 2 20 9 20 18v4\" /> <circle cx=\"18\" cy=\"18\" r=\"2\" />","hit-select":"<circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","flask-potion":"<path d=\"M10 2v6.292a7 7 0 1 0 4 0V2\" /> <path d=\"M5 15h14\" /> <path d=\"M8.5 2h7\" />","heart-plus":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"15\" /> <line x1=\"9\" y1=\"12\" x2=\"15\" y2=\"12\" />","package-plus":"<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />","bridge-blocks":"<rect x=\"2\" y=\"14\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"9\" y=\"9\" width=\"7\" height=\"6\" rx=\"1.5\" /> <rect x=\"15\" y=\"4\" width=\"7\" height=\"6\" rx=\"1.5\" />","key-w":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 16V8\" /> <polyline points=\"8.5 11.5 12 8 15.5 11.5\" />","key-s":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" /> <path d=\"M12 8v8\" /> <polyline points=\"8.5 12.5 12 16 15.5 12.5\" />","move-horizontal":"<path d=\"m18 8 4 4-4 4\" /> <path d=\"M2 12h20\" /> <path d=\"m6 8-4 4 4 4\" />","arrow-big-up":"<path d=\"M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z\" />","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />","chevrons-up":"<polyline points=\"17 11 12 6 7 11\" /> <polyline points=\"17 18 12 13 7 18\" />","backpack":"<path d=\"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\" /> <path d=\"M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2\" /> <path d=\"M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5\" /> <path d=\"M8 10h8\" />","octagon-stop":"<polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\" /> <rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" /> <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" /> <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />","box-place":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\" /> <path d=\"M3.3 7 12 12l8.7-5\" /> <path d=\"M12 22V12\" />","pickaxe":"<path d=\"M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912\" /> <path d=\"M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393\" /> <path d=\"M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z\" /> <path d=\"M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319\" />","wrench-tool":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/> <circle cx=\"7.5\" cy=\"7.5\" r=\"0.5\" fill=\"currentColor\"/>","tracer-lines":"<circle cx=\"12\" cy=\"19\" r=\"2\" /> <circle cx=\"5\" cy=\"6\" r=\"2\" /> <circle cx=\"19\" cy=\"6\" r=\"2\" /> <line x1=\"11\" y1=\"17.2\" x2=\"6\" y2=\"7.8\" /> <line x1=\"13\" y1=\"17.2\" x2=\"18\" y2=\"7.8\" /> <line x1=\"12\" y1=\"17\" x2=\"12\" y2=\"4\" />","box-esp":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <rect x=\"7\" y=\"8\" width=\"10\" height=\"8\" rx=\"1.5\" /> <line x1=\"7\" y1=\"12\" x2=\"17\" y2=\"12\" />","gem":"<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /> <path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /> <path d=\"M2 9h20\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","route":"<circle cx=\"6\" cy=\"19\" r=\"3\" /> <path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\" /> <circle cx=\"18\" cy=\"5\" r=\"3\" />","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\" /> <path d=\"M4 6h.01\" /> <path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\" /> <path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\" /> <path d=\"M12 18h.01\" /> <path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"m13.41 10.59 5.66-5.66\" />","user-mask":"<path d=\"M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7h-5a8 8 0 0 0-5 2 8 8 0 0 0-5-2H2Z\" /> <path d=\"M6 11c1.5 0 3 .5 3 2-2 0-3 0-3-2Z\" /> <path d=\"M18 11c-1.5 0-3 .5-3 2 2 0 3 0 3-2Z\" />","bot-off":"<path d=\"M13.67 8H18a2 2 0 0 1 2 2v4.33\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M22 22 2 2\" /> <path d=\"M8 8H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 1.414-.586\" /> <path d=\"M9 13v2\" /> <path d=\"M9.67 4H12v2.33\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />","wifi":"<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />","ghost":"<path d=\"M9 10h.01\" /> <path d=\"M15 10h.01\" /> <path d=\"M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/> <path d=\"M20 3v4\"/> <path d=\"M22 5h-4\"/> <path d=\"M4 17v2\"/> <path d=\"M5 18H3\"/>","cog":"<path d=\"M11 10.27 7 3.34\" /> <path d=\"m11 13.73-4 6.93\" /> <path d=\"M12 22v-2\" /> <path d=\"M12 2v2\" /> <path d=\"M14 12h8\" /> <path d=\"m17 20.66-1-1.73\" /> <path d=\"m17 3.34-1 1.73\" /> <path d=\"M2 12h2\" /> <path d=\"m20.66 17-1.73-1\" /> <path d=\"m20.66 7-1.73 1\" /> <path d=\"m3.34 17 1.73-1\" /> <path d=\"m3.34 7 1.73 1\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"8\" />"};
 
     function iconSvg(name) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS['sparkles'] || '') + '</svg>';
@@ -2809,8 +2877,10 @@
     // BOTTOM MODULES DIRECTORY (CLICK OPENS COLLAPSED PREVIEW DIRECTLY TO THAT MODULE!)
 
     if (typeof renderGuiStage === 'function') renderGuiStage();
+    if (typeof fitGuiShell === 'function') requestAnimationFrame(fitGuiShell);
+    window.addEventListener('resize', () => { if (typeof fitGuiShell === 'function') fitGuiShell(); });
 
-    // Live manifest.json sync for loader download, Discord URL & version
+    // Live manifest.json sync
     fetch('./manifest.json', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(m => {
@@ -2823,19 +2893,13 @@
           document.querySelectorAll('.discord-link').forEach(a => a.href = m.discordUrl);
         }
         if (m.version) {
-          const clV = document.getElementById('clVersion');
-          if (clV) clV.textContent = 'v' + m.version;
+          const hv = document.getElementById('heroVer');
+          const cv = document.getElementById('clVersion');
+          if (hv) hv.textContent = 'v' + m.version;
+          if (cv) cv.textContent = 'v' + m.version;
         }
       })
       .catch(() => {});
-
-    // Boot initial route from hash
-    const initRoute = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
-    navigate(routes.includes(initRoute) ? initRoute : 'home', false);
-    window.addEventListener('hashchange', () => {
-      const r = (location.hash || '').replace(/^#\/?/, '').toLowerCase();
-      navigate(routes.includes(r) ? r : 'home', false);
-    });
   </script>
 </body>
 </html>
